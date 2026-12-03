@@ -697,7 +697,12 @@
 .event-gallery figure { margin:0; }
 .event-gallery img { display:block; width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; border-radius:10px; background:#faf6ee; }
 .event-gallery figcaption { margin-top:8px; color:var(--muted); font-size:.9rem; line-height:1.5; }
+.event-gallery.wide { grid-template-columns:repeat(2,1fr); }
+.event-gallery.wide img { aspect-ratio:16/10; }
+.event-gallery.wide figure:last-child:nth-child(odd) { grid-column:1/-1; }
+.event-gallery.wide figure:last-child:nth-child(odd) img { aspect-ratio:16/8; object-position:center 30%; }
 @media (max-width:760px) {
+  .event-gallery.wide { grid-template-columns:1fr; }
   .result-stats { grid-template-columns:1fr 1fr; }
   .event-gallery { grid-template-columns:1fr 1fr; }
 }
