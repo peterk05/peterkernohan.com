@@ -33,7 +33,7 @@
     <a class="back-link" href="../index.html#projects">← Back to project timeline</a>
     <p class="project-category" style="margin-top:32px">Robot Learning · Assistive Technology</p>
     <h1>Low-Cost Assistive Robotic Arms (SO-101)</h1>
-    <p class="case-summary">A two-arm robot built from open-source SO-101 arms that learns everyday tasks from demonstration instead of being programmed for each one. The same SO-101 and LeRobot platform underpins my build for the IEEE Global Robotics Championship.</p>
+    <p class="case-summary">A two-arm robot built from open-source SO-101 arms that learns everyday tasks from demonstration instead of being programmed for each one. We took the same arms to the IEEE Global Robot Championship in Malta in November 2026.</p>
 
     <figure class="case-hero-media">
       <img src="../assets/images/so101-assistive-arm/web/training-platform-layout.webp" alt="Two black SO-101 robotic arms mounted at either end of a wooden training board" width="1600" height="1200">
@@ -56,7 +56,7 @@
       <a href="#overview">Overview</a>
       <a href="#community">Community input</a>
       <a href="#process">Development process</a>
-      <a href="#competition">Competition build</a>
+      <a href="#competition">Competition results</a>
       <a href="#videos">Videos</a>
       <a href="#photos">Photos</a>
       <a href="#tools">Technologies</a>
@@ -90,8 +90,21 @@
     </section>
 
     <section id="competition">
-      <h2>Competition build</h2>
-      <p>I’m also using SO-101 arms and LeRobot for the Robot Arm AI Challenge at the IEEE Global Robotics Championship, where I’m representing IEEE UK &amp; Ireland in a two-person team. The gripper and teleoperation tests on this page, including handling dodecahedron and hexagonal-prism pieces, feed directly into that competition build.</p>
+      <h2>Results from the IEEE Global Robot Championship</h2>
+      <p>In November 2026 our team, Bua AI, took the SO-101 arms to the Robot Arm AI Challenge at the IEEE Global Robot Championship in Malta (28–29 November), representing IEEE UK &amp; Ireland. The challenge was made up of sorting, pouring and cloth-folding tasks.</p>
+      <p>The biggest lesson: for our setup, a camera that finds each object plus maths that works out exactly how to move the arm to it (inverse kinematics, or IK) did better than letting a learned model (ACT) drive the arm directly.</p>
+      <h3>What we measured</h3>
+      <ul>
+        <li><strong>Sorting by colour:</strong> 86% of pieces went into the right bin, using the camera and IK.</li>
+        <li><strong>Sorting by shape:</strong> 82% of pieces went into the right bin, using the camera and IK.</li>
+        <li><strong>Sorting speed:</strong> about 14 pieces sorted correctly in 5 minutes.</li>
+        <li><strong>Pouring rice (learned model, ACT):</strong> trained on 70 demonstrations. When the cup was within 5 cm of where it was trained, it worked 98% of the time; within 8 cm, 87%. Outside the area it was trained on, it did not work at all.</li>
+        <li><strong>Pouring rice (IK):</strong> a full pour worked 62% of the time.</li>
+        <li><strong>Pouring rice (SmolVLA, a larger vision-language model):</strong> 3 successful pours out of 12, even after 250 demonstrations.</li>
+        <li><strong>Folding cloth (ACT):</strong> got the first fold 67% of the time, but could not do the second fold.</li>
+        <li><strong>Folding cloth (IK):</strong> folded two cloths, scoring 49%.</li>
+      </ul>
+      <p>The learned models worked well close to where they had been trained, but failed once objects were moved outside that area. The sorting code our team used is open source on <a href="https://github.com/Stef188/ieee-sorter-team" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
     </section>
 
     <section id="videos" data-media-slot="videos">
