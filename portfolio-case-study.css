@@ -686,3 +686,18 @@
 .case-meta span{border-radius:6px;background:#f5efe4}
 .media-pending,.case-gallery img{border-radius:10px;background:#faf6ee}
 .btn-primary,.btn-outline{border-radius:8px}
+
+/* Competition results: headline numbers and event photos. */
+.result-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:28px 0; }
+.result-stats div { padding:18px; border-radius:10px; background:#faf6ee; }
+.result-stats strong { display:block; font-size:2.2rem; line-height:1.1; }
+.result-stats span { display:block; margin-top:6px; color:var(--muted); font-size:.9rem; line-height:1.45; }
+.event-feature img { height:auto; max-height:720px; object-fit:cover; object-position:center 70%; }
+.event-gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:28px 0; }
+.event-gallery figure { margin:0; }
+.event-gallery img { display:block; width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; border-radius:10px; background:#faf6ee; }
+.event-gallery figcaption { margin-top:8px; color:var(--muted); font-size:.9rem; line-height:1.5; }
+@media (max-width:760px) {
+  .result-stats { grid-template-columns:1fr 1fr; }
+  .event-gallery { grid-template-columns:1fr 1fr; }
+}

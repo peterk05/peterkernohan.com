@@ -92,6 +92,16 @@
     <section id="competition">
       <h2>Results from the IEEE Global Robot Championship</h2>
       <p>In November 2026 our team, Bua AI, took the SO-101 arms to the Robot Arm AI Challenge at the IEEE Global Robot Championship in Malta (28–29 November), representing IEEE UK &amp; Ireland. The challenge was made up of sorting, pouring and cloth-folding tasks.</p>
+      <div class="result-stats" aria-label="Headline results">
+        <div><strong>86%</strong><span>of pieces sorted into the right bin by colour</span></div>
+        <div><strong>82%</strong><span>of pieces sorted into the right bin by shape</span></div>
+        <div><strong>~14</strong><span>pieces sorted correctly in 5 minutes</span></div>
+        <div><strong>98%</strong><span>rice pours on target with the learned model, within 5 cm of its training area</span></div>
+      </div>
+      <figure class="case-hero-media event-feature">
+        <img src="../assets/images/so101-assistive-arm/web/malta-competition-table.webp" alt="Our two SO-101 arms at the competition table with coloured shapes, sorting bins and an audience behind" width="1200" height="1600" loading="lazy">
+        <figcaption>Our table during the Robot Arm AI Challenge, ready for the sorting game, with the audience watching from the stands.</figcaption>
+      </figure>
       <p>The biggest lesson: for our setup, a camera that finds each object plus maths that works out exactly how to move the arm to it (inverse kinematics, or IK) did better than letting a learned model (ACT) drive the arm directly.</p>
       <h3>What we measured</h3>
       <ul>
@@ -104,6 +114,11 @@
         <li><strong>Folding cloth (ACT):</strong> got the first fold 67% of the time, but could not do the second fold.</li>
         <li><strong>Folding cloth (IK):</strong> folded two cloths, scoring 49%.</li>
       </ul>
+      <div class="event-gallery">
+        <figure><a href="../assets/images/so101-assistive-arm/web/malta-setup-day.webp"><img src="../assets/images/so101-assistive-arm/web/malta-setup-day.webp" alt="Empty competition table with camera poles and orange 3D-printed clamps, team members setting up behind it" width="1200" height="1600" loading="lazy"></a><figcaption>Setup day: mounting the camera poles with our 3D-printed clamps.</figcaption></figure>
+        <figure><a href="../assets/images/so101-assistive-arm/web/malta-arena-selfie.webp"><img src="../assets/images/so101-assistive-arm/web/malta-arena-selfie.webp" alt="Peter in a team shirt and championship lanyard in front of the lit-up arena" width="900" height="1600" loading="lazy"></a><figcaption>In the arena on competition day.</figcaption></figure>
+        <figure><a href="../assets/images/so101-assistive-arm/web/malta-medal.webp"><img src="../assets/images/so101-assistive-arm/web/malta-medal.webp" alt="Robot Championships IEEE Malta medal held in a hand" width="900" height="1600" loading="lazy"></a><figcaption>Our medal from the Robot Championships in Malta.</figcaption></figure>
+      </div>
       <p>The learned models worked well close to where they had been trained, but failed once objects were moved outside that area. The sorting code our team used is open source on <a href="https://github.com/Stef188/ieee-sorter-team" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
     </section>
 
