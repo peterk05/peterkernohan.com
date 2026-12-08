@@ -184,6 +184,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
       <ul class="highlights">
         <li>Grew the Engineering &amp; Robotics Society from 5 to 70 members as president</li>
         <li>Brought a society team to an Intel robotics competition in Munich, where they placed third</li>
+        <li>Placed 3rd of 18 teams at the Intel Physical AI Challenge in Zurich with a robot arm that inspects and sorts defective parts</li>
         <li>Won 3rd place at the IEEE Global Robot Championship 2026 in Malta (Robot Arm AI Challenge), where our arms sorted pieces by colour with 86% accuracy</li>
         <li>Awarded MUSE Platinum, the top level of Maynooth University’s Student Experience Award</li>
       </ul>
@@ -207,6 +208,13 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
     <p class="lede">Robots I’ve designed, built and programmed, most recent first.</p>
 
     <div class="featured">
+      <a class="project" href="projects/intel-physical-ai-challenge.html">
+        <div class="shot"><img src="assets/images/cards/intel-brick-inspector.webp" width="960" height="720" alt="SO-101 robot arm holding a yellow brick above plates of sorted bricks" loading="lazy"></div>
+        <h3>Brick inspector, 3rd at the Intel Physical AI Challenge</h3>
+        <p class="when">December 2026, Intel Physical AI Challenge, Zurich</p>
+        <p>A robot arm that picks up a brick, inspects it from four angles and sorts out defects, with a fine-tuned Pi0.5 policy and PatchCore running on one Intel laptop. 3rd of 18 teams.</p>
+        <p class="tools">Pi0.5, OpenVINO, PatchCore, Intel NPU and iGPU</p>
+      </a>
       <a class="project" href="projects/so101-assistive-arm.html">
         <div class="shot"><img src="assets/images/cards/so101-platform.webp" width="960" height="720" alt="Two SO-101 robotic arms mounted on a wooden training board" loading="lazy"></div>
         <h3>Low-cost assistive robotic arms</h3>
@@ -214,6 +222,9 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
         <p>A dual SO-101 arm system trained with imitation learning. Its first policy now pours rice live, and the next is learning to sort cubes from 65 coverage-checked demos.</p>
         <p class="tools">LeRobot, imitation learning, SO-101</p>
       </a>
+    </div>
+
+    <div class="more">
       <a class="project" href="projects/mobile-manipulator.html">
         <div class="shot"><img src="assets/images/cards/alien-bazaar.webp" width="960" height="720" alt="Rover-mounted robotic arm beside its live control dashboard" loading="lazy"></div>
         <h3>Autonomous household sorting robot</h3>
@@ -221,9 +232,6 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
         <p>A four-person hackathon build: a rover with a robot arm and camera that finds household items and sorts them on its own.</p>
         <p class="tools">Python, OpenCV, vision-language model, visual servoing</p>
       </a>
-    </div>
-
-    <div class="more">
       <a class="project" href="projects/reaction-wheel.html">
         <div class="shot"><img src="assets/images/cards/reaction-wheel.webp" width="425" height="535" alt="Assembled reaction wheel inverted pendulum on the test bench" loading="lazy"></div>
         <h3>Reaction wheel inverted pendulum</h3>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brick Inspector, Intel Physical AI Challenge — Peter Kernohan</title>
+  <meta name="description" content="A robot arm that picks up a toy brick, inspects it from four angles for defects and sorts it, built in a weekend at the Intel Physical AI Challenge in Zurich. 3rd of 18 teams, with every model running on one Intel laptop.">
+  <link rel="stylesheet" href="../portfolio-case-study.css">
+<link rel="canonical" href="https://www.peterkernohan.com/projects/intel-physical-ai-challenge.html">
+<meta property="og:title" content="Brick Inspector, Intel Physical AI Challenge — Peter Kernohan">
+<meta property="og:description" content="A robot arm that picks up a toy brick, inspects it from four angles for defects and sorts it, built in a weekend at the Intel Physical AI Challenge in Zurich. 3rd of 18 teams, with every model running on one Intel laptop.">
+<meta property="og:url" content="https://www.peterkernohan.com/projects/intel-physical-ai-challenge.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Peter Kernohan">
+<meta property="og:image" content="https://www.peterkernohan.com/assets/images/intel-physical-ai-challenge/web/station.webp">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav aria-label="Main navigation">
+    <a class="nav-logo" href="../index.html">
+      <span class="nav-logo-name">Peter Kernohan</span>
+      <span class="nav-logo-sub">Robotics &amp; Electronics Engineering</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#about">About</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="case-page" tabindex="-1">
+    <a class="back-link" href="../index.html#projects">← Back to project timeline</a>
+    <p class="project-category" style="margin-top:32px">Robot Learning · Computer Vision · Edge AI</p>
+    <h1>Teaching a robot arm what a good brick looks like</h1>
+    <p class="case-summary">In one weekend, our team of four built a station where a small robot arm picks up a toy brick, looks at it from four angles, decides whether it is defective and puts it on the right plate. Everything runs on one Intel laptop, with no cloud at run time. We placed 3rd of 18 teams. This page is the whole process: how we collected the data, trained and fine-tuned the models, and the tricks that made them work on a real robot.</p>
+
+    <figure class="case-hero-media">
+      <img src="../assets/images/intel-physical-ai-challenge/web/station.webp" alt="White SO-101 robot arm holding a yellow brick above a taped square, with a blue and a green plate of sorted bricks behind it" width="1400" height="647">
+      <figcaption>Our station at the European Robotics House: the arm, the side inspection camera, and the two plates.</figcaption>
+    </figure>
+
+    <div class="case-meta">
+      <span>Four-person team</span>
+      <span>4–6 December 2026 · 40 hours</span>
+      <span>Intel Physical AI Challenge, Zurich</span>
+    </div>
+    <div class="case-meta">
+      <span>3rd of 18 teams, EUR 2,000</span>
+      <span>Pi0.5 VLA on the iGPU</span>
+      <span>PatchCore on the NPU</span>
+      <span><a href="https://github.com/dcarvalh/physicalAIhack" target="_blank" rel="noopener noreferrer">Code on GitHub</a></span>
+    </div>
+
+    <div class="case-nav" aria-label="On this page">
+      <a href="#brief">The brief</a>
+      <a href="#how">How it works</a>
+      <a href="#data">Data</a>
+      <a href="#training">Training</a>
+      <a href="#laptop">On the laptop</a>
+      <a href="#tricks">Tricks</a>
+      <a href="#tried">What else we tried</a>
+      <a href="#results">Results</a>
+      <a href="#team">Team</a>
+    </div>
+
+    <section id="brief">
+      <h2>The brief</h2>
+      <p>The Intel Physical AI Challenge was the second hackathon at the European Robotics House in Zurich: 40 hours, 18 teams, and one brief. Use computer vision to spot defective parts, and have a robot arm sort them on its own. Our parts were Duplo bricks, some clean and some with cracks or marks drawn on them.</p>
+      <p>Every team got the same kit: an SO-101 arm with a leader arm for teaching it, cameras, and a laptop with an Intel Core Ultra chip, which has three places to run a model: the CPU, the integrated GPU and the NPU. The judges were Intel engineers, and they scored four things equally: task success, use of Intel’s tools, system efficiency, and creativity and presentation.</p>
+      <p>Our station used two Intel RealSense D415 depth cameras (one overhead, one at the side for inspection), a small USB camera on the wrist, and a Core Ultra X9 388H laptop running OpenVINO.</p>
+      <div class="result-stats" aria-label="Headline results">
+        <div><strong>68 / 86</strong><span>tries ended with a brick placed, over 10 runs on the last day</span></div>
+        <div><strong>~56 / 68</strong><span>placed bricks on the right plate, checked by eye from the run photos</span></div>
+        <div><strong>35 s</strong><span>median per brick, pick to plate</span></div>
+        <div><strong>58×</strong><span>faster Pi0.5 on the iGPU than the CPU: 183 ms per action chunk</span></div>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <p>A sorting cycle has three steps. The two that need flexibility are learned. The one that has to be exactly the same every time is scripted.</p>
+      <article class="process-step"><span class="step-number" aria-hidden="true">01</span><div><h3>Pick</h3><p>A vision-language-action model, Pi0.5, sees the overhead and wrist cameras plus the text “pick up a brick”, and outputs the arm’s next 50 joint positions at a time. It runs on the laptop’s integrated GPU.</p></div></article>
+      <article class="process-step"><span class="step-number" aria-hidden="true">02</span><div><h3>Inspect</h3><p>A script moves the brick in front of the side camera and turns the wrist to four angles. An anomaly detector called PatchCore scores each photo, with its feature extractor on the NPU. If any one view looks wrong, the brick is a defect.</p></div></article>
+      <article class="process-step"><span class="step-number" aria-hidden="true">03</span><div><h3>Place</h3><p>A second Pi0.5 model puts the brick down. The inspection result only changes its instruction: “place the brick on the green plate” or “on the blue plate”. Then the arm goes back for the next brick.</p></div></article>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/inspection.gif" alt="Animation of three bricks inspected from four angles, each photo next to its defect heatmap" width="720" height="430" loading="lazy">
+        <figcaption>Real inspection photos from our last runs, each next to its heatmap. The colours are relative to each photo, so a good brick shows some red too. The score against a threshold decides, not the colour.</figcaption>
+      </figure>
+    </section>
+
+    <section id="data">
+      <h2>Collecting the data</h2>
+      <p>Everything the robot learned came from data we recorded at the station that weekend.</p>
+      <h3>Demonstrations for the arm</h3>
+      <p>We taught the arm by puppeteering it: one of us moves the leader arm by hand and the robot copies it while the cameras record. Our recording script reset the arm to the same start pose before every episode and checked on its own whether the grasp had worked, so a bad take could be redone with one key.</p>
+      <p>The final pick model learned from 103 demonstrations: 53 with one brick on the table and 50 with several. The place model learned from 51 (26 to the green plate, 25 to the blue). Before training we shrank the videos to 360p and dropped the side camera, which is only there for inspection.</p>
+      <h3>Photos for the detector</h3>
+      <p>Defects are rare and never look the same twice, so instead of collecting examples of bad bricks we only photographed good ones. The arm held each clean brick at the inspection spot and turned its wrist through a sweep of angles, with the camera’s exposure and white balance locked. We ended up with 340 photos of good bricks. Not one defective brick went into training.</p>
+      <h3>Calibrating the station</h3>
+      <p>To put the cameras and the arm in the same 3D frame, we taped a ChArUco board to the table. Instead of posing the arm by hand, a script drove it through 36 views of the board, each pose and path first checked in a MuJoCo simulation for collisions. We then fitted the arm’s joint zero offsets to all 1,251 board corners, which brought the disagreement between views from 13.2 mm down to 5.7 mm.</p>
+      <div class="event-gallery">
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/overhead.webp"><img src="../assets/images/intel-physical-ai-challenge/web/overhead.webp" alt="Top-down view of the station: the arm, a taped square with three bricks, and a green and a blue plate" width="1200" height="1600" loading="lazy"></a><figcaption>The station from above. Good bricks go to the green plate, defects to the blue.</figcaption></figure>
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/wristcam.webp"><img src="../assets/images/intel-physical-ai-challenge/web/wristcam.webp" alt="Close-up of the gripper with the wrist camera mounted between its fingers" width="1200" height="1600" loading="lazy"></a><figcaption>The gripper and its wrist camera.</figcaption></figure>
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/calibration.webp"><img src="../assets/images/intel-physical-ai-challenge/web/calibration.webp" alt="The arm next to a black and white ChArUco calibration board taped to the table" width="1200" height="1600" loading="lazy"></a><figcaption>The calibration board, taped down so it could not move.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="training">
+      <h2>Training and fine-tuning</h2>
+      <h3>The arm: from SmolVLA to Pi0.5</h3>
+      <p>We imported the recordings into Intel’s Physical AI Studio and trained in the cloud on Modal from there, with a full fine-tune of Pi0.5 on an H200 GPU (batch 32): 8 epochs for the pick model and 20 for the place model. Studio exports each trained model to OpenVINO for the laptop.</p>
+      <p>Our first working version used SmolVLA, a much smaller model, which got us a first complete sort loop. We kept ACT ready as a backup. Pi0.5 placed bricks about twice as fast as SmolVLA in our tests, so it became the demo model in the last night.</p>
+      <p>Before a model touched the arm, we replayed recorded demos through it offline and measured how far its joints were from what the human did. That one check caught bad exports and let us compare versions without risking the hardware.</p>
+      <h3>The detector: PatchCore</h3>
+      <p>PatchCore, from Intel’s Anomalib library, cuts photos of good bricks into small patches and keeps them as a memory of “normal”. For a new photo it compares every patch with that memory and makes a heatmap of how unusual each spot is. Most of our work went into what happens around it:</p>
+      <ul>
+        <li>Find the brick by colour (the bricks are bright, the wall, gripper and camera board are not), then cut a fixed-size square around it, so the brick always looks the same size.</li>
+        <li>Paint everything that is not brick a flat grey, so the gripper fingers and the wall stop lighting up the heatmap.</li>
+        <li>Score a view as the hottest 1% of the brick minus its median. A real mark is a hot spot, while odd lighting makes the whole brick a little unusual.</li>
+        <li>Give each wrist angle its own threshold, set from good photos only, because light and shape look different from each side.</li>
+      </ul>
+      <p>Offline, this version caught 11 of 11 visible defects and wrongly rejected 2 of 20 good bricks. Our first version caught 7 of 11.</p>
+    </section>
+
+    <section id="laptop">
+      <h2>Making it run on one laptop</h2>
+      <p>This was my main job on the team: getting each model onto the right part of the chip with OpenVINO, measuring it, and proving the numbers to judges who build these chips. The rule we followed was to put each model where it is cheapest without changing its answers.</p>
+      <div class="table-scroll">
+        <table class="case-table">
+          <thead><tr><th>What we changed</th><th class="num">Before</th><th class="num">After</th><th>Gain</th></tr></thead>
+          <tbody>
+            <tr><td>Pi0.5, one chunk of 50 actions, CPU to iGPU</td><td class="num">10.6 s, 155 J</td><td class="num">183 ms, 5.6 J</td><td>58× faster, 28× less energy</td></tr>
+            <tr><td>Same chunk with INT8 weights (NNCF)</td><td class="num">183 ms, 6.5 GB</td><td class="num">142 ms, 3.8 GB</td><td>22% faster, 1.7× smaller, same accuracy</td></tr>
+            <tr><td>Next chunk computed while the arm moves</td><td class="num">215 ms wait</td><td class="num">0 ms wait</td><td>place step 6.0 s to 3.5 s</td></tr>
+            <tr><td>PatchCore, one view, CPU to NPU</td><td class="num">1,409 mJ</td><td class="num">155 mJ</td><td>9× less energy, iGPU left free</td></tr>
+            <tr><td>Loading a policy, OpenVINO model cache</td><td class="num">18 s</td><td class="num">2 s</td><td>9× faster start-up</td></tr>
+            <tr><td>Chip energy per brick (one 3-brick run each)</td><td class="num">~820 J</td><td class="num">~365 J</td><td>about half</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="case-note">Core Ultra X9 388H, OpenVINO 2026.5. Energy is the chip package from Intel RAPL counters, net of idle. Latency is the median over repeated runs after warm-up. Earlier in the weekend we measured the same jump on SmolVLA: 1,867 ms on the CPU to 64 ms on the iGPU, 29×.</p>
+      <div class="case-gallery">
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/policy_per_device.webp"><img src="../assets/images/intel-physical-ai-challenge/web/policy_per_device.webp" alt="Table of Pi0.5 pick and place chunk times on CPU and iGPU, in FP16 and INT8" loading="lazy"></a><figcaption>Pi0.5 per chunk, by engine and precision.</figcaption></figure>
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/thermal_soak.webp"><img src="../assets/images/intel-physical-ai-challenge/web/thermal_soak.webp" alt="Ten-minute thermal soak chart showing flat package temperature and policy latency" loading="lazy"></a><figcaption>Ten minutes of policy plus inspection back to back: 19.3 W average, 57 °C peak, no throttling.</figcaption></figure>
+      </div>
+      <h3>The NPU surprise</h3>
+      <p>The NPU uses less energy, so the obvious move was to run the whole detector there. It changed 276 of 344 verdicts. The NPU computes in 16-bit floats, and PatchCore’s final step subtracts large, nearly equal numbers to measure the distance to its memory, so the answer was mostly rounding noise. The fix was to split the model: the feature extractor runs on the NPU, and the memory search runs on the CPU in full precision. That split changed zero verdicts and was still faster than the CPU alone. The lesson I took away: check each chip’s answers, not only its speed.</p>
+    </section>
+
+    <section id="tricks">
+      <h2>The tricks that made it work on a real robot</h2>
+      <p>Most of what made the difference was small and unglamorous.</p>
+      <ul>
+        <li><strong>Think while moving.</strong> The next chunk of 50 moves starts computing 9 steps before the current one runs out, so the arm never stops to wait for the model.</li>
+        <li><strong>End on events, not timers.</strong> The pick ends shortly after the gripper reads “lifted” and the place shortly after “released”, instead of running out a fixed clock.</li>
+        <li><strong>A watchdog for every pick.</strong> A pick that takes over 30 seconds is retried, and every try is logged with the gripper reading and the model’s timing.</li>
+        <li><strong>Check the gripper is not empty.</strong> If the side camera sees no brick after a lift, the arm tries again instead of inspecting thin air.</li>
+        <li><strong>Lock the cameras.</strong> Auto exposure and white balance quietly change the colours between photos, which an anomaly detector reads as a defect. We lock both at the start of every run.</li>
+        <li><strong>Take photos exactly like the loop does.</strong> Same pose, same angles, same crop, same distance (13 to 15 cm). Any difference between training and run time shows up as a false alarm.</li>
+        <li><strong>Train on what the run looks like.</strong> Half of the pick demos had several bricks on the table, so the model had seen clutter, not just one brick in the middle.</li>
+        <li><strong>Cache compiled models.</strong> With OpenVINO’s model cache, a restart in front of the judges took 2 seconds instead of 18.</li>
+      </ul>
+    </section>
+
+    <section id="tried">
+      <h2>What else we tried</h2>
+      <p>Not everything made it into the final loop, but most of it taught us something.</p>
+      <p><strong>A simulated copy of the station.</strong> We built the station in Isaac Sim, with our calibrated camera poses, fitted actuator settings and randomised lighting, surfaces and brick shapes, and generated pick demonstrations on cloud GPUs. Lining up sim and real data turned out to be the hard part: joint scaling, gripper range, image size and camera names all differed. With the clock running, the final models were trained on real demos only. We also built a MuJoCo version of the station that runs a full sort with classical vision and motion planning; it is the easiest way to try the repo without a robot.</p>
+      <p><strong>Classical vision and object detection.</strong> An OpenCV layer that finds bricks by colour and depth worked well enough that we kept colour segmentation for the inspection crop. A YOLO brick detector and a second-opinion classifier were planned as backups, but colour did the job, so we never trained them.</p>
+      <p><strong>A live dashboard.</strong> A small offline web page showing the cameras, the current state of the loop, each view’s verdict and heatmap, and live power and temperature, so the judges could see which chip was doing what. We built a 3D digital twin of the arm for it too, then cut it to keep the screen focused.</p>
+      <p><strong>A voice.</strong> A text-to-speech model, also running on OpenVINO, that narrates what the arm is doing. It needed full 32-bit precision; in 16-bit the voice came out hoarse.</p>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/dashboard.webp" alt="Dashboard showing a camera heatmap, a defect verdict with four per-view checks, the control loop states and plate counts" width="1600" height="1141" loading="lazy">
+        <figcaption>The dashboard during a rehearsal on simulated data: heatmap of the current brick, the verdict for each of the four views, and the control loop with the engine each step runs on.</figcaption>
+      </figure>
+    </section>
+
+    <section id="results">
+      <h2>Results, honestly</h2>
+      <p>These numbers come from our run logs on the last day, not from a controlled benchmark. Nobody wrote down in advance which bricks were defective.</p>
+      <div class="table-scroll">
+        <table class="case-table">
+          <thead><tr><th>Final setup, 10 runs</th><th class="num">Result</th></tr></thead>
+          <tbody>
+            <tr><td>Bricks placed</td><td class="num">68 of 86 tries</td></tr>
+            <tr><td>Missed grasps / empty gripper</td><td class="num">7 / 11</td></tr>
+            <tr><td>Time per brick, median</td><td class="num">35 s</td></tr>
+            <tr><td>Sorted onto the right plate (by eye)</td><td class="num">~56 of 68</td></tr>
+            <tr><td>Marked bricks caught</td><td class="num">17 of 21</td></tr>
+            <tr><td>Clean bricks wrongly rejected</td><td class="num">7 of 46</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/caught.webp" alt="Four marked bricks, each photographed from four angles" width="1600" height="478" loading="lazy">
+        <figcaption>Defects it caught. One flagged view out of four is enough.</figcaption>
+      </figure>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/mistakes.webp" alt="Two marked bricks that passed and two good bricks that were rejected" width="1600" height="478" loading="lazy">
+        <figcaption>Where it got it wrong: small marks at the edge or under the gripper fingers slipped through, and glare or an upside-down brick could look like a defect.</figcaption>
+      </figure>
+      <p>The limits are real. The setup is tuned to one table, one light and one kind of brick, and marks hidden under the fingers can be missed. More wrist angles, or a second grip, would be the next thing to try.</p>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/extras.webp" alt="The arm holding a marker, a USB stick, and two bricks at once" width="1600" height="478" loading="lazy">
+        <figcaption>Not part of the challenge: we were curious what the pick model would do with other objects. It was only ever trained on bricks.</figcaption>
+      </figure>
+    </section>
+
+    <section id="team">
+      <h2>The team, and how we worked</h2>
+      <p>Team Engineers Without Borders was <a href="https://github.com/dcarvalh" target="_blank" rel="noopener noreferrer">David Carvalho</a>, <a href="https://github.com/Wojcik98" target="_blank" rel="noopener noreferrer">Michał Wójcik</a>, <a href="https://github.com/mikez3" target="_blank" rel="noopener noreferrer">Michalis Zervas</a> and me. Four people, one robot, one weekend, and several AI coding agents. The agents needed a way to coordinate, so we gave them one: short message files committed to the repo, a shared set of rules (announce a file before editing it, say when you are done), and work logs so the next session could pick up where the last one stopped.</p>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/team.webp" alt="Two team members at the station, one typing on a laptop, one under the table taping down cables" width="1200" height="1600" loading="lazy">
+        <figcaption>Setting up the station. Half of robotics is gaffer tape.</figcaption>
+      </figure>
+      <p>We placed 3rd and won EUR 2,000. Thanks to Intel, the European Robotics House, Ignite Next and Modal, to the organisers Stefan Rusinov, Marvin Müller and Pasha Rizali, and to the Intel engineers on site, who answered a lot of questions at strange hours.</p>
+      <p>The code is open source (Apache 2.0) on <a href="https://github.com/dcarvalh/physicalAIhack" target="_blank" rel="noopener noreferrer">GitHub</a>, with a MuJoCo simulation that runs the full sort without a robot. The model weights are not published.</p>
+    </section>
+
+    <section id="tools">
+      <h2>Technologies &amp; tools</h2>
+      <div class="case-meta"><span>SO-101 Arm</span><span>Pi0.5 VLA</span><span>SmolVLA</span><span>OpenVINO</span><span>NNCF INT8</span><span>Physical AI Studio</span><span>Anomalib PatchCore</span><span>Intel RealSense D415</span><span>Core Ultra (CPU, iGPU, NPU)</span><span>Isaac Sim</span><span>MuJoCo</span><span>OpenCV</span><span>Modal</span><span>Python</span></div>
+    </section>
+    <div class="project-pagination"><a class="back-link" href="so101-assistive-arm.html">Low-Cost Assistive Robotic Arms (SO-101) →</a></div>
+  </main>
+  <footer>Peter Kernohan · Robotics &amp; Intelligent Devices · <a href="mailto:peterjohnkernohan@gmail.com">Contact</a></footer>
+</body>
+</html>
