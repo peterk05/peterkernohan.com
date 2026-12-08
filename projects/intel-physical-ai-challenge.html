@@ -87,6 +87,11 @@
         <img src="../assets/images/intel-physical-ai-challenge/web/inspection.gif" alt="Animation of three bricks inspected from four angles, each photo next to its defect heatmap" width="720" height="430" loading="lazy">
         <figcaption>Real inspection photos from our last runs, each next to its heatmap. The colours are relative to each photo, so a good brick shows some red too. The score against a threshold decides, not the colour.</figcaption>
       </figure>
+      <p>Why four views and not one? The slide we showed the judges makes the case. On one marked brick, the view at −33° looked normal and scored 0.268. At +33° the mark faced the camera and scored 1.311. Only 1 of the 4 views exposed it, so a single flagged view is enough to send a brick to the defect plate.</p>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/slide_wrist.webp" alt="Presentation slide titled Turning the wrist revealed the defect, with two heatmaps of one brick: minus 33 degrees scoring 0.268 and plus 33 degrees scoring 1.311, and the text 1 of 4 views exposed the mark" width="565" height="396" loading="lazy" style="max-width:565px">
+        <figcaption>From our final presentation: same brick, two wrist angles, very different scores.</figcaption>
+      </figure>
     </section>
 
     <section id="data">
@@ -200,6 +205,17 @@
         <img src="../assets/images/intel-physical-ai-challenge/web/mistakes.webp" alt="Two marked bricks that passed and two good bricks that were rejected" width="1600" height="478" loading="lazy">
         <figcaption>Where it got it wrong: small marks at the edge or under the gripper fingers slipped through, and glare or an upside-down brick could look like a defect.</figcaption>
       </figure>
+      <h3>Judging day</h3>
+      <p>Judging was a live run at our station. The Intel judges crowded round, scoring on their laptops, while the arm sorted bricks and we presented. One try from that run shows the whole loop: three of the four views scored over their thresholds (the worst at 0.358), the verdict was a defect, and the arm placed the brick on the blue plate. Pick to plate took 33.2 seconds.</p>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/judging.webp" alt="A crowd of judges with laptops around the robot station while two team members present and a third holds up a laptop showing a slide" width="1600" height="720" loading="lazy">
+        <figcaption>Presenting to the judges, with the robot running beside us.</figcaption>
+      </figure>
+      <div class="event-gallery">
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/live_run.webp"><img src="../assets/images/intel-physical-ai-challenge/web/live_run.webp" alt="The station during judging: a monitor with the run log and the live dashboard, the black leader arm and the white robot arm on the table" width="1200" height="1600" loading="lazy"></a><figcaption>Mid-run: the log on the left, the live dashboard on the right. The black arm in front is the leader arm we used to record demos.</figcaption></figure>
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/placing.webp"><img src="../assets/images/intel-physical-ai-challenge/web/placing.webp" alt="The white robot arm lowering a yellow brick onto a green plate that already holds a red brick" width="1200" height="1600" loading="lazy"></a><figcaption>The place model putting a clean brick on the green plate.</figcaption></figure>
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/plates_side_camera.webp"><img src="../assets/images/intel-physical-ai-challenge/web/plates_side_camera.webp" alt="Sorted plates: clean bricks on the green plate, a cracked brick and a marked brick on the blue plate, with the side camera on a tripod behind" width="1200" height="1600" loading="lazy"></a><figcaption>Clean bricks on green; a cracked brick and a marked one on blue. The side inspection camera stands behind them on its tripod.</figcaption></figure>
+      </div>
       <p>The limits are real. The setup is tuned to one table, one light and one kind of brick, and marks hidden under the fingers can be missed. More wrist angles, or a second grip, would be the next thing to try.</p>
       <figure class="case-hero-media">
         <img src="../assets/images/intel-physical-ai-challenge/web/extras.webp" alt="The arm holding a marker, a USB stick, and two bricks at once" width="1600" height="478" loading="lazy">
@@ -210,6 +226,10 @@
     <section id="team">
       <h2>The team, and how we worked</h2>
       <p>Team Engineers Without Borders was <a href="https://github.com/dcarvalh" target="_blank" rel="noopener noreferrer">David Carvalho</a>, <a href="https://github.com/Wojcik98" target="_blank" rel="noopener noreferrer">Michał Wójcik</a>, <a href="https://github.com/mikez3" target="_blank" rel="noopener noreferrer">Michalis Zervas</a> and me. Four people, one robot, one weekend, and several AI coding agents. The agents needed a way to coordinate, so we gave them one: short message files committed to the repo, a shared set of rules (announce a file before editing it, say when you are done), and work logs so the next session could pick up where the last one stopped.</p>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/team_final.webp" alt="The four team members standing arm in arm behind the robot station" width="1600" height="900" loading="lazy">
+        <figcaption>Team Engineers Without Borders at our station after the final runs.</figcaption>
+      </figure>
       <figure class="case-hero-media">
         <img src="../assets/images/intel-physical-ai-challenge/web/team.webp" alt="Two team members at the station, one typing on a laptop, one under the table taping down cables" width="1200" height="1600" loading="lazy">
         <figcaption>Setting up the station. Half of robotics is gaffer tape.</figcaption>
