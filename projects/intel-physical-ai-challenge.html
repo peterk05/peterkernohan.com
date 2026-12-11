@@ -36,8 +36,8 @@
     <p class="case-summary">In one weekend, our team of four built a station where a small robot arm picks up a toy brick, looks at it from four angles, decides whether it is defective and puts it on the right plate. Everything runs on one Intel laptop, with no cloud at run time. We placed 3rd of 18 teams. This page is the whole process: how we collected the data, trained and fine-tuned the models, and the tricks that made them work on a real robot.</p>
 
     <figure class="case-hero-media">
-      <img src="../assets/images/intel-physical-ai-challenge/web/station.webp" alt="White SO-101 robot arm holding a yellow brick above a taped square, with a blue and a green plate of sorted bricks behind it" width="1400" height="647">
-      <figcaption>Our station at the European Robotics House: the arm, the side inspection camera, and the two plates.</figcaption>
+      <video class="clip" src="../assets/images/intel-physical-ai-challenge/web/sorting.mp4" poster="../assets/images/intel-physical-ai-challenge/web/sorting-poster.webp" width="720" height="786" autoplay muted loop playsinline aria-label="The arm puts a clean red brick on the green plate and a yellow brick with a black patch on the blue plate"></video>
+      <figcaption>The full loop on two bricks, at 5× speed: the clean one goes to the green plate, the marked one to the blue.</figcaption>
     </figure>
 
     <div class="case-meta">
@@ -50,6 +50,9 @@
       <span>Pi0.5 VLA on the iGPU</span>
       <span>PatchCore on the NPU</span>
       <span><a href="https://github.com/dcarvalh/physicalAIhack" target="_blank" rel="noopener noreferrer">Code on GitHub</a></span>
+      <span><a href="https://dcarvalh.github.io/physicalAIhack/" target="_blank" rel="noopener noreferrer">Team project site</a></span>
+      <span><a href="https://github.com/dcarvalh/physicalAIhack/blob/main/docs/pitch/Brick-inspection.pdf" target="_blank" rel="noopener noreferrer">Pitch deck (PDF)</a></span>
+      <span><a href="https://huggingface.co/so101-brick-inspector/pi05-pick" target="_blank" rel="noopener noreferrer">Pick model on Hugging Face</a></span>
     </div>
 
     <div class="case-nav" aria-label="On this page">
@@ -62,6 +65,7 @@
       <a href="#tried">What else we tried</a>
       <a href="#results">Results</a>
       <a href="#team">Team</a>
+      <a href="#weekend">The weekend</a>
     </div>
 
     <section id="brief">
@@ -69,6 +73,10 @@
       <p>The Intel Physical AI Challenge was the second hackathon at the European Robotics House in Zurich: 40 hours, 18 teams, and one brief. Use computer vision to spot defective parts, and have a robot arm sort them on its own. Our parts were Duplo bricks, some clean and some with cracks or marks drawn on them.</p>
       <p>Every team got the same kit: an SO-101 arm with a leader arm for teaching it, cameras, and a laptop with an Intel Core Ultra chip, which has three places to run a model: the CPU, the integrated GPU and the NPU. The judges were Intel engineers, and they scored four things equally: task success, use of Intel’s tools, system efficiency, and creativity and presentation.</p>
       <p>Our station used two Intel RealSense D415 depth cameras (one overhead, one at the side for inspection), a small USB camera on the wrist, and a Core Ultra X9 388H laptop running OpenVINO.</p>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/station.webp" alt="White SO-101 robot arm holding a yellow brick above a taped square, with a blue and a green plate of sorted bricks behind it" width="1400" height="647" loading="lazy">
+        <figcaption>Our station at the European Robotics House: the arm, the side inspection camera, and the two plates.</figcaption>
+      </figure>
       <div class="result-stats" aria-label="Headline results">
         <div><strong>68 / 86</strong><span>tries ended with a brick placed, over 10 runs on the last day</span></div>
         <div><strong>~56 / 68</strong><span>placed bricks on the right plate, checked by eye from the run photos</span></div>
@@ -87,6 +95,10 @@
         <img src="../assets/images/intel-physical-ai-challenge/web/inspection.gif" alt="Animation of three bricks inspected from four angles, each photo next to its defect heatmap" width="720" height="430" loading="lazy">
         <figcaption>Real inspection photos from our last runs, each next to its heatmap. The colours are relative to each photo, so a good brick shows some red too. The score against a threshold decides, not the colour.</figcaption>
       </figure>
+      <figure class="case-hero-media">
+        <video class="clip" src="../assets/images/intel-physical-ai-challenge/web/crack.mp4" poster="../assets/images/intel-physical-ai-challenge/web/crack-poster.webp" width="640" height="770" autoplay muted loop playsinline aria-label="The arm inspects a cracked yellow brick with the heatmap on a screen behind it, then drops it on the blue plate"></video>
+        <figcaption>A cracked brick caught live, with its heatmap on the screen behind the arm. 3× speed.</figcaption>
+      </figure>
     </section>
 
     <section id="data">
@@ -94,7 +106,16 @@
       <p>Everything the robot learned came from data we recorded at the station that weekend.</p>
       <h3>Demonstrations for the arm</h3>
       <p>We taught the arm by puppeteering it: one of us moves the leader arm by hand and the robot copies it while the cameras record. Our recording script reset the arm to the same start pose before every episode and checked on its own whether the grasp had worked, so a bad take could be redone with one key.</p>
+      <div class="clip-grid">
+        <figure><video class="clip" src="../assets/images/intel-physical-ai-challenge/web/pick.mp4" poster="../assets/images/intel-physical-ai-challenge/web/pick-poster.webp" width="480" height="694" autoplay muted loop playsinline aria-label="Recording a pick demo: an orange brick picked up by moving the leader arm"></video><figcaption>Recording a pick demo with the leader arm.</figcaption></figure>
+        <figure><video class="clip" src="../assets/images/intel-physical-ai-challenge/web/place.mp4" poster="../assets/images/intel-physical-ai-challenge/web/place-poster.webp" width="480" height="694" autoplay muted loop playsinline aria-label="Recording a place demo: the brick put on the blue plate by moving the leader arm"></video><figcaption>Recording a place demo, 1.5× speed.</figcaption></figure>
+      </div>
       <p>The final pick model learned from 103 demonstrations: 53 with one brick on the table and 50 with several. The place model learned from 51 (26 to the green plate, 25 to the blue). Before training we shrank the videos to 360p and dropped the side camera, which is only there for inspection.</p>
+      <p>Two things we learned the hard way. In our first 25 demos the arm started and ended in different poses, and the models reached the brick but never closed the gripper, so consistent demos matter. And left to ourselves we kept putting bricks in the same few spots, so a second script drew random positions on the live camera image and filled the least-used areas of the table first.</p>
+      <div class="case-gallery">
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/positions.webp"><img src="../assets/images/intel-physical-ai-challenge/web/positions.webp" alt="The table from above, with the brick positions of 30 demos clustered in a few spots" width="680" height="510" loading="lazy"></a><figcaption>Where the bricks were in our first 30 pick demos: clustered.</figcaption></figure>
+        <figure><a href="../assets/images/intel-physical-ai-challenge/web/coverage.webp"><img src="../assets/images/intel-physical-ai-challenge/web/coverage.webp" alt="The same table split into 16 cells, each showing how many more demos it needs" width="680" height="510" loading="lazy"></a><figcaption>The coverage map the script used: how many more demos each area of the table needed.</figcaption></figure>
+      </div>
       <h3>Photos for the detector</h3>
       <p>Defects are rare and never look the same twice, so instead of collecting examples of bad bricks we only photographed good ones. The arm held each clean brick at the inspection spot and turned its wrist through a sweep of angles, with the camera’s exposure and white balance locked. We ended up with 340 photos of good bricks. Not one defective brick went into training.</p>
       <h3>Calibrating the station</h3>
@@ -120,6 +141,12 @@
         <li>Score a view as the hottest 1% of the brick minus its median. A real mark is a hot spot, while odd lighting makes the whole brick a little unusual.</li>
         <li>Give each wrist angle its own threshold, set from good photos only, because light and shape look different from each side.</li>
       </ul>
+      <div class="step-strip">
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/inspect-step1.webp" alt="The side camera's photo of a yellow brick with a black patch, held by the gripper, with an orange square around the brick" width="400" height="400" loading="lazy"><figcaption>The side camera’s photo</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/inspect-step2.webp" alt="The square cut out around the brick" width="400" height="400" loading="lazy"><figcaption>1. Crop</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/inspect-step3.webp" alt="The same crop with everything except the brick painted grey" width="400" height="400" loading="lazy"><figcaption>2. Grey background</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/inspect-step4.webp" alt="The heatmap, dark red on the black patch, with a green outline around the brick" width="400" height="400" loading="lazy"><figcaption>3–4. Score 0.414, over the limit of 0.277: flagged</figcaption></figure>
+      </div>
       <p>Offline, this version caught 11 of 11 visible defects and wrongly rejected 2 of 20 good bricks. Our first version caught 7 of 11.</p>
     </section>
 
@@ -167,12 +194,20 @@
       <h2>What else we tried</h2>
       <p>Not everything made it into the final loop, but most of it taught us something.</p>
       <p><strong>A simulated copy of the station.</strong> We built the station in Isaac Sim, with our calibrated camera poses, fitted actuator settings and randomised lighting, surfaces and brick shapes, and generated pick demonstrations on cloud GPUs. Lining up sim and real data turned out to be the hard part: joint scaling, gripper range, image size and camera names all differed. With the clock running, the final models were trained on real demos only. We also built a MuJoCo version of the station that runs a full sort with classical vision and motion planning; it is the easiest way to try the repo without a robot.</p>
+      <figure class="case-hero-media">
+        <img src="../assets/images/intel-physical-ai-challenge/web/isaac.webp" alt="Three simulated camera views of the arm, a brick and two plates" width="630" height="150" loading="lazy">
+        <figcaption>An early version of the station in Isaac Sim, seen by its three cameras.</figcaption>
+      </figure>
       <p><strong>Classical vision and object detection.</strong> An OpenCV layer that finds bricks by colour and depth worked well enough that we kept colour segmentation for the inspection crop. A YOLO brick detector and a second-opinion classifier were planned as backups, but colour did the job, so we never trained them.</p>
       <p><strong>A live dashboard.</strong> A small offline web page showing the cameras, the current state of the loop, each view’s verdict and heatmap, and live power and temperature, so the judges could see which chip was doing what. We built a 3D digital twin of the arm for it too, then cut it to keep the screen focused.</p>
       <p><strong>A voice.</strong> A text-to-speech model, also running on OpenVINO, that narrates what the arm is doing. It needed full 32-bit precision; in 16-bit the voice came out hoarse.</p>
       <figure class="case-hero-media">
         <img src="../assets/images/intel-physical-ai-challenge/web/dashboard.webp" alt="Dashboard showing a camera heatmap, a defect verdict with four per-view checks, the control loop states and plate counts" width="1600" height="1141" loading="lazy">
         <figcaption>The dashboard during a rehearsal on simulated data: heatmap of the current brick, the verdict for each of the four views, and the control loop with the engine each step runs on.</figcaption>
+      </figure>
+      <figure class="case-hero-media">
+        <a href="../assets/images/intel-physical-ai-challenge/web/efficiency.webp"><img src="../assets/images/intel-physical-ai-challenge/web/efficiency.webp" alt="Dashboard efficiency page with chip power, temperature, model times and time per brick" width="1600" height="456" loading="lazy"></a>
+        <figcaption>The dashboard’s efficiency page: chip power, temperature and the speed of each model, live.</figcaption>
       </figure>
     </section>
 
@@ -210,12 +245,34 @@
     <section id="team">
       <h2>The team, and how we worked</h2>
       <p>Team Engineers Without Borders was <a href="https://github.com/dcarvalh" target="_blank" rel="noopener noreferrer">David Carvalho</a>, <a href="https://github.com/Wojcik98" target="_blank" rel="noopener noreferrer">Michał Wójcik</a>, <a href="https://github.com/mikez3" target="_blank" rel="noopener noreferrer">Michalis Zervas</a> and me. Four people, one robot, one weekend, and several AI coding agents. The agents needed a way to coordinate, so we gave them one: short message files committed to the repo, a shared set of rules (announce a file before editing it, say when you are done), and work logs so the next session could pick up where the last one stopped.</p>
+      <p><a href="https://github.com/dcarvalh/physicalAIhack/tree/main/docs/how-we-worked" target="_blank" rel="noopener noreferrer">The messages, rules and logs are in the repo</a>, if you want to see how it worked in practice.</p>
       <figure class="case-hero-media">
-        <img src="../assets/images/intel-physical-ai-challenge/web/team.webp" alt="Two team members at the station, one typing on a laptop, one under the table taping down cables" width="1200" height="1600" loading="lazy">
-        <figcaption>Setting up the station. Half of robotics is gaffer tape.</figcaption>
+        <img src="../assets/images/intel-physical-ai-challenge/web/award.webp" alt="The four team members holding the Intel Robotics 3rd place cheque for EUR 2,000 and a small robot arm trophy" width="1100" height="687" loading="lazy">
+        <figcaption>3rd place of 18.</figcaption>
       </figure>
       <p>We placed 3rd and won EUR 2,000. Thanks to Intel, the European Robotics House, Ignite Next and Modal, to the organisers Stefan Rusinov, Marvin Müller and Pasha Rizali, and to the Intel engineers on site, who answered a lot of questions at strange hours.</p>
-      <p>The code is open source (Apache 2.0) on <a href="https://github.com/dcarvalh/physicalAIhack" target="_blank" rel="noopener noreferrer">GitHub</a>, with a MuJoCo simulation that runs the full sort without a robot. The model weights are not published.</p>
+      <p>The code is open source (Apache 2.0) on <a href="https://github.com/dcarvalh/physicalAIhack" target="_blank" rel="noopener noreferrer">GitHub</a>, with a MuJoCo simulation that runs the full sort without a robot. The final pick model is on <a href="https://huggingface.co/so101-brick-inspector/pi05-pick" target="_blank" rel="noopener noreferrer">Hugging Face</a>.</p>
+      <ul class="case-links">
+        <li><a href="https://dcarvalh.github.io/physicalAIhack/" target="_blank" rel="noopener noreferrer">Team project site (also in Portuguese, Greek and Polish) ↗</a></li>
+        <li><a href="https://github.com/dcarvalh/physicalAIhack/blob/main/docs/pitch/Brick-inspection.pdf" target="_blank" rel="noopener noreferrer">Pitch deck (PDF) ↗</a></li>
+        <li><a href="https://github.com/dcarvalh/physicalAIhack#results" target="_blank" rel="noopener noreferrer">Full results in the repo ↗</a></li>
+      </ul>
+    </section>
+
+    <section id="weekend">
+      <h2>The weekend</h2>
+      <p>Forty hours, mostly awake.</p>
+      <div class="photo-wall">
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/build.webp" alt="Two teammates at a table, one wiring the robot arm" width="900" height="669" loading="lazy"><figcaption>Saturday, 00:13. Getting the arm ready.</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/cameras.webp" alt="The team waving on a laptop screen, seen through the robot's camera" width="900" height="669" loading="lazy"><figcaption>Saturday, 00:46. Bob (the robot) can see us now.</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/selfie.webp" alt="A selfie with an energy drink, with two teammates at the robot table behind" width="1200" height="675" loading="lazy"><figcaption>Saturday, 03:20. Running on energy drinks.</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/team.webp" alt="One teammate typing at the station, another under the table holding a roll of tape" width="1200" height="1600" loading="lazy"><figcaption>Saturday, 03:33. Adding a whiteboard to make the inspection easier. Half of robotics is gaffer tape.</figcaption></figure>
+        <figure><video class="clip" src="../assets/images/intel-physical-ai-challenge/web/flies.mp4" poster="../assets/images/intel-physical-ai-challenge/web/flies-poster.webp" width="640" height="480" autoplay muted loop playsinline aria-label="The gripper closes on an orange brick, which shoots away across the table"></video><figcaption>Saturday, 20:04. It was not perfect.</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/demo-station.webp" alt="The station with the arm, plates, cameras and a heatmap on the screen" width="900" height="669" loading="lazy"><figcaption>Sunday, 14:02. Done, in time for the demo.</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/presenting.webp" alt="The team presenting the station to the judges, with the arm, the plates and a laptop in front" width="900" height="1200" loading="lazy"><figcaption>Sunday, 16:14. Presenting to the Intel judges.</figcaption></figure>
+        <figure><img src="../assets/images/intel-physical-ai-challenge/web/team-photo.webp" alt="The four team members standing behind the station, with the arm and the plates in front of them" width="1200" height="900" loading="lazy"><figcaption>Sunday, 16:20. Right after presenting.</figcaption></figure>
+        <figure><video class="clip" src="../assets/images/intel-physical-ai-challenge/web/marker.mp4" poster="../assets/images/intel-physical-ai-challenge/web/marker-poster.webp" width="480" height="578" autoplay muted loop playsinline aria-label="The arm picks up a marker, turns it around and drops it"></video><figcaption>Sunday, 16:36. It picks up other things too, though it was only ever trained on bricks.</figcaption></figure>
+      </div>
     </section>
 
     <section id="tools">
