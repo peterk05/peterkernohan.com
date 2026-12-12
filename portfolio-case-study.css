@@ -706,3 +706,5 @@
   .result-stats { grid-template-columns:1fr 1fr; }
   .event-gallery { grid-template-columns:1fr 1fr; }
 }
+
+.event-video video { display:block; width:100%; height:auto; border-radius:10px; background:#111; }
