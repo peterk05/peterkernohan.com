@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Peter Kernohan’s engineering portfolio: robotics, embedded systems, control dynamics and computer vision projects at Maynooth University.">
+<meta name="description" content="Peter Kernohan’s engineering portfolio: robot learning on low-cost arms, computer vision, embedded systems and control projects at Maynooth University.">
 <title>Peter Kernohan — Robotics & Electronics Engineering Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://www.peterkernohan.com/">
 <meta property="og:title" content="Peter Kernohan — Robotics &amp; Electronics Engineering Portfolio">
-<meta property="og:description" content="Peter Kernohan’s engineering portfolio: robotics, embedded systems, control dynamics and computer vision projects at Maynooth University.">
+<meta property="og:description" content="Peter Kernohan’s engineering portfolio: robot learning on low-cost arms, computer vision, embedded systems and control projects at Maynooth University.">
 <meta property="og:url" content="https://www.peterkernohan.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Peter Kernohan">
@@ -22,7 +22,7 @@
   "@type": "Person",
   "name": "Peter Kernohan",
   "url": "https://www.peterkernohan.com/",
-  "description": "Peter Kernohan’s engineering portfolio: robotics, embedded systems, control dynamics and computer vision projects at Maynooth University.",
+  "description": "Peter Kernohan’s engineering portfolio: robot learning on low-cost arms, computer vision, embedded systems and control projects at Maynooth University.",
   "sameAs": [
     "https://github.com/peterk05",
     "https://www.linkedin.com/in/peter-kernohan-a4b788356/"
@@ -178,17 +178,18 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
   <div class="wrap">
     <div>
       <h1 id="intro-name">Peter Kernohan</h1>
-      <p class="role">Robotics student at Maynooth University, building robots that do useful physical work.</p>
-      <p class="intro">I’m in third year of Robotics &amp; Intelligent Devices. Most of my work is robot arms, computer vision and automation, and I lead the university’s Engineering &amp; Robotics Society.</p>
+      <p class="role">Robotics student at Maynooth University, teaching low-cost robot arms to do useful physical work.</p>
+      <p class="intro">I’m in third year of Robotics &amp; Intelligent Devices. Most of my work is robot learning on low-cost arms: imitation learning and vision-language-action policies, tested on real hardware and run fast on cheap compute. I also lead the university’s Engineering &amp; Robotics Society.</p>
       <h2>Highlights</h2>
       <ul class="highlights">
-        <li>Grew the Engineering &amp; Robotics Society from 5 to 70 members as president</li>
-        <li>Brought a society team to an Intel robotics competition in Munich, where they placed third</li>
-        <li>Placed 3rd of 18 teams at the Intel Physical AI Challenge in Zurich with a robot arm that inspects and sorts defective parts</li>
+        <li>Placed 3rd of 18 teams at the Intel Physical AI Challenge in Zurich with an SO-101 arm running a fine-tuned Pi0.5 policy on one Intel laptop, inspecting and sorting defective parts</li>
+        <li>With OpenVINO, our team cut a SmolVLA policy’s inference time from 1,867 ms on the CPU to 64 ms on the laptop’s integrated GPU (29× faster)</li>
+        <li>Tested ACT, SmolVLA and classical inverse kinematics on dual SO-101 arms: ACT poured rice 98% of the time within 5 cm of its training area, but failed completely outside it</li>
         <li>Won 3rd place at the IEEE Global Robot Championship 2026 in Malta (Robot Arm AI Challenge), where our arms sorted pieces by colour with 86% accuracy</li>
+        <li>Grew the Engineering &amp; Robotics Society from 5 to 70 members as president, and brought a society team to an Intel robotics competition in Munich, where they placed third</li>
         <li>Awarded MUSE Platinum, the top level of Maynooth University’s Student Experience Award</li>
       </ul>
-      <p class="looking">Open to placements and projects in robotics and automation, especially in manufacturing and off-site construction.</p>
+      <p class="looking">Open to placements and projects in robot learning, manipulation and automation, including manufacturing and off-site construction.</p>
       <div class="actions">
         <a class="btn primary" href="mailto:peterjohnkernohan@gmail.com">Email me</a>
         <a class="btn" href="https://github.com/peterk05" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -298,15 +299,16 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
     <div class="about-grid">
       <div>
         <p>I’ve always learned best by building. Robotics pulls together what I enjoy most: electronics, programming, mechanical design and machine intelligence, all tested on real hardware.</p>
-        <p>Right now I’m most interested in robot arms that can pick, place and handle things reliably, and in how that kind of automation can take repetitive, physical work off people.</p>
+        <p>Right now I’m most interested in robot learning: getting low-cost arms to pick up new tasks from a few demonstrations, and to keep working when objects aren’t exactly where they were during training. My own tests showed how big that gap is: a policy that pours rice reliably in one spot can fail completely a few centimetres away. I also care about running these policies fast on cheap hardware, and about how this kind of automation can take repetitive, physical work off people.</p>
         <p>Outside my degree I run the Engineering &amp; Robotics Society, represent my year to faculty, coach at the BJJ club and work as a Student Ambassador.</p>
       </div>
       <ul class="skills" aria-label="Technical skills">
         <li><b>Embedded</b><span>Arduino, Raspberry Pi, ESP32</span></li>
         <li><b>Circuits and PCBs</b><span>Altium Designer</span></li>
         <li><b>Programming</b><span>Python, C, C++, MATLAB</span></li>
-        <li><b>Robotics and control</b><span>ROS 2, PID, state-feedback control</span></li>
-        <li><b>AI and vision</b><span>YOLOv11s, OpenCV, edge inference</span></li>
+        <li><b>Robot learning</b><span>LeRobot, ACT, SmolVLA, Pi0.5 fine-tuning, teleoperation and dataset design</span></li>
+        <li><b>Robotics and control</b><span>ROS 2, inverse kinematics, PID, state-feedback control</span></li>
+        <li><b>AI and vision</b><span>OpenVINO, NNCF INT8, PatchCore, YOLOv11s, OpenCV, Intel RealSense depth cameras</span></li>
         <li><b>CAD</b><span>Fusion 360, 3D printing</span></li>
       </ul>
     </div>
@@ -316,7 +318,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 <section id="contact" class="contact" aria-labelledby="contact-title">
   <div class="wrap">
     <h2 id="contact-title">Get in touch</h2>
-    <p>I’m happy to talk about placements, projects or robotics competitions.</p>
+    <p>I’m happy to talk about placements, projects, robot learning or robotics competitions.</p>
     <a class="mail" href="mailto:peterjohnkernohan@gmail.com">peterjohnkernohan@gmail.com</a>
   </div>
 </section>
