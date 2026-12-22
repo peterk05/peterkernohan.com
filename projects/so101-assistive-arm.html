@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Low-Cost Assistive Robotic Arms (SO-101) — Peter Kernohan</title>
-  <meta name="description" content="A dual SO-101 robotic arm system trained with LeRobot imitation learning: a live policy pouring rice, coverage-checked demonstrations for cube sorting, and design input from Naas Men’s Shed.">
+  <title>Low-Cost Assistive Robotic Arms (EE397 Community Project) — Peter Kernohan</title>
+  <meta name="description" content="EE397 community project at Maynooth: two low-cost SO-101 arms that learn sorting, pouring and folding from demonstration, designed with Naas Men’s Shed. Includes the project video.">
   <link rel="stylesheet" href="../portfolio-case-study.css">
 <link rel="canonical" href="https://www.peterkernohan.com/projects/so101-assistive-arm.html">
-<meta property="og:title" content="Low-Cost Assistive Robotic Arms (SO-101) — Peter Kernohan">
-<meta property="og:description" content="A dual SO-101 robotic arm system trained with LeRobot imitation learning: a live policy pouring rice, coverage-checked demonstrations for cube sorting, and design input from Naas Men’s Shed.">
+<meta property="og:title" content="Low-Cost Assistive Robotic Arms (EE397 Community Project) — Peter Kernohan">
+<meta property="og:description" content="EE397 community project at Maynooth: two low-cost SO-101 arms that learn sorting, pouring and folding from demonstration, designed with Naas Men’s Shed. Includes the project video.">
 <meta property="og:url" content="https://www.peterkernohan.com/projects/so101-assistive-arm.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Peter Kernohan">
@@ -31,9 +31,9 @@
 
   <main id="main" class="case-page" tabindex="-1">
     <a class="back-link" href="../index.html#projects">← Back to project timeline</a>
-    <p class="project-category" style="margin-top:32px">Robot Learning · Assistive Technology</p>
-    <h1>Low-Cost Assistive Robotic Arms (SO-101)</h1>
-    <p class="case-summary">A two-arm robot built from open-source SO-101 arms that learns everyday tasks from demonstration instead of being programmed for each one. We took the same arms to the IEEE Global Robot Championship in Malta in November 2026.</p>
+    <p class="project-category" style="margin-top:32px">Project-Based Learning · Robot Learning · Assistive Technology</p>
+    <h1>Low-Cost Assistive Robotic Arms (EE397 Community Project)</h1>
+    <p class="case-summary">Our third-year community-based project at Maynooth: a two-arm robot built from open-source SO-101 arms that learns everyday tasks from demonstration instead of being programmed for each one, with the tasks chosen by members of Naas Men’s Shed.</p>
 
     <figure class="case-hero-media">
       <img src="../assets/images/so101-assistive-arm/web/training-platform-layout.webp" alt="Two black SO-101 robotic arms mounted at either end of a wooden training board" width="1600" height="1200">
@@ -42,21 +42,21 @@
 
     <div class="case-meta">
       <span>Three-person team</span>
-      <span>October – December 2026 · In progress</span>
+      <span>October – December 2026</span>
       <span>Maynooth University · EE397</span>
     </div>
     <div class="case-meta">
       <span>4 SO-101 arms (2 leader, 2 follower)</span>
       <span>LeRobot imitation learning</span>
-      <span>First trained policy pouring live</span>
-      <span>65 sorting demos, coverage-checked</span>
+      <span>4 control methods compared</span>
+      <span>3 rounds of community feedback</span>
     </div>
 
     <div class="case-nav" aria-label="On this page">
       <a href="#overview">Overview</a>
       <a href="#community">Community input</a>
       <a href="#process">Development process</a>
-      <a href="#competition">Competition results</a>
+      <a href="#results">Results</a>
       <a href="#videos">Videos</a>
       <a href="#photos">Photos</a>
       <a href="#tools">Technologies</a>
@@ -76,7 +76,7 @@
         <li><strong>Pouring a drink.</strong> Tea is part of every project at the shed, and a mug was dropped and broken while we were there. Pouring hot liquid is hard and risky for anyone with a tremor or arthritis, so one arm holds the cup while the other pours.</li>
         <li><strong>Tool pick-and-place.</strong> Members suggested a robot that returns tools, such as a chisel, to the right spot in their holder. The same skill carries over to sorting, packing and tidying.</li>
       </ul>
-      <p>Shed members have been invited to Maynooth to try the arms in person, and we plan to return to the shed with the next version to gather hands-on feedback.</p>
+      <p>The members then gave feedback on our progress in three rounds, and each round changed how we built and tested the system.</p>
     </section>
 
     <section id="process">
@@ -85,54 +85,39 @@
       <article class="process-step"><span class="step-number" aria-hidden="true">02</span><div><h3>Teleoperation and gripper testing</h3><p>With the platform built, we teleoperated the follower arms from the leader arms to check range of movement and gripper strength, including picking up round objects with PLA+ printed grippers.</p></div></article>
       <article class="process-step"><span class="step-number" aria-hidden="true">03</span><div><h3>Imitation learning</h3><p>The first model is trained in LeRobot from human demonstrations recorded on the leader arms, with simulation data as a second source. Published work on low-cost bimanual arms using Action Chunking with Transformers (ACT), and compact vision-language-action models such as SmolVLA tested on SO-101 tasks, guides our choice of policies. Our first trained policy now pours rice from a cup into a bowl, running live on the arms.</p></div></article>
       <article class="process-step"><span class="step-number" aria-hidden="true">04</span><div><h3>Checking what the data covers</h3><p>For the next task, sorting coloured cubes into matching bins, I wrote analysis scripts that read every recorded episode and map where blocks were placed and where each arm grabbed and let go. Heatmaps from the top camera and a grid scoring how often each spot held a block showed clear gaps: whole areas of the table no demonstration had ever used, and empty patches inside each arm’s reach. We used those maps to decide where to put blocks in the next recording sessions, growing the dataset from 43 to 65 demonstrations so the policy sees the whole workspace rather than a few familiar positions.</p></div></article>
-      <article class="process-step"><span class="step-number" aria-hidden="true">05</span><div><h3>Test, gather feedback, retrain</h3><p>Pouring is tested with rice standing in for liquid and compared against human pours by counting spills; pick-and-place is scored on whether each object ends up in the right place. Feedback from the Men’s Shed and our facilitator feeds a second, improved model, which we compare against the first.</p></div></article>
+      <article class="process-step"><span class="step-number" aria-hidden="true">05</span><div><h3>Test, gather feedback, retrain</h3><p>Pouring was tested with rice standing in for liquid and scored on spills; sorting and pick-and-place were scored on whether each object ended up in the right place. After each round of Men’s Shed feedback we changed the setup and retrained, then compared the new results with the old.</p></div></article>
       <article class="process-step"><span class="step-number" aria-hidden="true">06</span><div><h3>Safety and sustainability</h3><p>A signed risk assessment covers the workshop and moving arms; training uses cold water instead of tea, with electronics kept well clear of liquids. The project is mapped to UN Sustainable Development Goals 11, 12 and 16 through accessible, low-cost, open-source assistive technology.</p></div></article>
     </section>
 
-    <section id="competition">
-      <h2>Results from the IEEE Global Robot Championship</h2>
-      <p>In November 2026 our team, TORC, took the SO-101 arms to the Robot Arm AI Challenge at the IEEE Global Robot Championship in Malta (28–29 November), representing IEEE UK &amp; Ireland, and won 3rd place. The challenge was made up of sorting, pouring and cloth-folding tasks.</p>
+    <section id="results">
+      <h2>Results</h2>
+      <p>We compared four ways of controlling the arms on the tasks the Men’s Shed chose: ACT and SmolVLA learned from demonstrations, a camera with inverse kinematics (IK), and later Physical Intelligence’s Pi0.5 model.</p>
       <div class="result-stats" aria-label="Headline results">
-        <div><strong>86%</strong><span>of pieces sorted into the right bin by colour</span></div>
-        <div><strong>82%</strong><span>of pieces sorted into the right bin by shape</span></div>
-        <div><strong>~14</strong><span>pieces sorted correctly in 5 minutes</span></div>
-        <div><strong>98%</strong><span>rice pours on target with the learned model, within 5 cm of its training area</span></div>
+        <div><strong>86%</strong><span>of blocks sorted by colour with the camera and IK (target 80%)</span></div>
+        <div><strong>98%</strong><span>of rice pours on target with ACT, within 5 cm of its training position</span></div>
+        <div><strong>3 of 12</strong><span>pours worked with SmolVLA, even after 250 demonstrations</span></div>
+        <div><strong>49%</strong><span>cloth-folding score with the camera and IK (target 50%)</span></div>
       </div>
-      <figure class="case-hero-media event-feature">
-        <img src="../assets/images/so101-assistive-arm/web/malta-competition-table.webp" alt="Our two SO-101 arms at the competition table with coloured shapes, sorting bins and an audience behind" width="1200" height="1600" loading="lazy">
-        <figcaption>Our table during the Robot Arm AI Challenge, ready for the sorting game, with the audience watching from the stands.</figcaption>
-      </figure>
-      <p>The biggest lesson: for our setup, a camera that finds each object plus maths that works out exactly how to move the arm to it (inverse kinematics, or IK) did better than letting a learned model (ACT) drive the arm directly.</p>
-      <h3>What we measured</h3>
-      <ul>
-        <li><strong>Sorting by colour:</strong> 86% of pieces went into the right bin, using the camera and IK.</li>
-        <li><strong>Sorting by shape:</strong> 82% of pieces went into the right bin, using the camera and IK.</li>
-        <li><strong>Sorting speed:</strong> about 14 pieces sorted correctly in 5 minutes.</li>
-        <li><strong>Pouring rice (learned model, ACT):</strong> trained on 70 demonstrations. When the cup was within 5 cm of where it was trained, it worked 98% of the time; within 8 cm, 87%. Outside the area it was trained on, it did not work at all.</li>
-        <li><strong>Pouring rice (IK):</strong> a full pour worked 62% of the time.</li>
-        <li><strong>Pouring rice (SmolVLA, a larger vision-language model):</strong> 3 successful pours out of 12, even after 250 demonstrations.</li>
-        <li><strong>Folding cloth (ACT):</strong> got the first fold 67% of the time, but could not do the second fold.</li>
-        <li><strong>Folding cloth (IK):</strong> folded two cloths, scoring 49%.</li>
-      </ul>
-      <div class="event-gallery">
-        <figure><a href="../assets/images/so101-assistive-arm/web/malta-setup-day.webp"><img src="../assets/images/so101-assistive-arm/web/malta-setup-day.webp" alt="Empty competition table with camera poles and orange 3D-printed clamps, team members setting up behind it" width="1200" height="1600" loading="lazy"></a><figcaption>Setup day: mounting the camera poles with our 3D-printed clamps.</figcaption></figure>
-        <figure><a href="../assets/images/so101-assistive-arm/web/malta-arena-selfie.webp"><img src="../assets/images/so101-assistive-arm/web/malta-arena-selfie.webp" alt="Peter in a team shirt and championship lanyard in front of the lit-up arena" width="900" height="1600" loading="lazy"></a><figcaption>In the arena on competition day.</figcaption></figure>
-        <figure><a href="../assets/images/so101-assistive-arm/web/malta-medal.webp"><img src="../assets/images/so101-assistive-arm/web/malta-medal.webp" alt="Robot Championships IEEE Malta medal held in a hand" width="900" height="1600" loading="lazy"></a><figcaption>Our medal from the Robot Championships in Malta, where we won 3rd place.</figcaption></figure>
-      </div>
-      <p>The learned models worked well close to where they had been trained, but failed once objects were moved outside that area. The sorting code our team used is open source on <a href="https://github.com/Stef188/ieee-sorter-team" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+      <p>The main lesson: clear, consistent demonstrations mattered more than how many we recorded. The learned policies were reliable close to where they were trained, while the camera and IK approach coped best when objects moved. Low-cost arms can do useful everyday tasks, though not yet reliably enough to leave unsupervised at home.</p>
+      <p>We also tested the arms at the IEEE Global Robot Championship in Malta, where our team won 3rd place. That competition has <a href="ieee-grc-malta.html">its own page</a>.</p>
     </section>
 
     <section id="videos" data-media-slot="videos">
       <h2>Video demonstrations</h2>
       <div class="video-gallery">
         <figure>
+          <video controls playsinline preload="metadata" poster="../assets/images/so101-assistive-arm/web/ee397-project-video-poster.webp"><source src="../assets/images/so101-assistive-arm/web/ee397-project-video.mp4" type="video/mp4">Your browser does not support embedded video. <a href="../assets/images/so101-assistive-arm/web/ee397-project-video.mp4">Open the video directly</a>.</video>
+          <figcaption>Our EE397 project video (5 minutes): the visit to Naas Men’s Shed, the training setup and three cameras, and how each method did at sorting, pouring and folding.</figcaption>
+          <a class="video-fallback" href="../assets/images/so101-assistive-arm/web/ee397-project-video.mp4" target="_blank">Open video directly ↗</a>
+        </figure>
+        <figure>
           <video controls playsinline preload="metadata" poster="../assets/images/so101-assistive-arm/web/policy-pouring-rice-poster.webp"><source src="../assets/images/so101-assistive-arm/web/policy-pouring-rice.mp4" type="video/mp4">Your browser does not support embedded video. <a href="../assets/images/so101-assistive-arm/web/policy-pouring-rice.mp4">Open the video directly</a>.</video>
-          <figcaption>Our first trained LeRobot policy pouring rice from a cup into a bowl, running live on the SO-101 arms.</figcaption>
+          <figcaption>Our first trained ACT policy pouring rice from a cup into a bowl, running live on the SO-101 arms.</figcaption>
           <a class="video-fallback" href="../assets/images/so101-assistive-arm/web/policy-pouring-rice.mp4" target="_blank">Open video directly ↗</a>
         </figure>
         <figure>
           <video controls playsinline preload="metadata" poster="../assets/images/so101-assistive-arm/web/cube-sorting-task-poster.webp"><source src="../assets/images/so101-assistive-arm/web/cube-sorting-task.mp4" type="video/mp4">Your browser does not support embedded video. <a href="../assets/images/so101-assistive-arm/web/cube-sorting-task.mp4">Open the video directly</a>.</video>
-          <figcaption>The cube-sorting task the next policy is being trained on: coloured blocks into matching bins.</figcaption>
+          <figcaption>The cube-sorting task: coloured blocks into matching bins.</figcaption>
           <a class="video-fallback" href="../assets/images/so101-assistive-arm/web/cube-sorting-task.mp4" target="_blank">Open video directly ↗</a>
         </figure>
       </div>
@@ -157,7 +142,7 @@
       <div class="case-meta"><span>SO-101 Arms</span><span>LeRobot</span><span>Imitation Learning</span><span>ACT</span><span>SmolVLA</span><span>Python</span><span>Teleoperation</span><span>3D Printing (PLA+)</span><span>Dataset Coverage Analysis</span><span>User-Centred Design</span></div>
     </section>
 
-    <div class="project-pagination"><a class="back-link" href="mobile-manipulator.html">Autonomous Household Sorting Robot →</a></div>
+    <div class="project-pagination"><a class="back-link" href="intel-physical-ai-challenge.html">← Brick Inspector (Intel Physical AI Challenge)</a><a class="back-link" href="ieee-grc-malta.html">IEEE Global Robot Championship, Malta →</a></div>
   </main>
 
   <footer>Peter Kernohan · Robotics &amp; Intelligent Devices · <a href="mailto:peterjohnkernohan@gmail.com">Contact</a></footer>
