@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3rd Place, IEEE Global Robot Championship 2026 (Malta) — Peter Kernohan</title>
+  <meta name="description" content="Team TORC’s dual SO-101 system at the Robot Arm AI Challenge, IEEE Global Robot Championship 2026 in Malta: 3rd place, with camera and inverse-kinematics sorting, learned pouring and cloth folding.">
+  <link rel="stylesheet" href="../portfolio-case-study.css">
+<link rel="canonical" href="https://www.peterkernohan.com/projects/ieee-grc-malta.html">
+<meta property="og:title" content="3rd Place, IEEE Global Robot Championship 2026 (Malta) — Peter Kernohan">
+<meta property="og:description" content="Team TORC’s dual SO-101 system at the Robot Arm AI Challenge, IEEE Global Robot Championship 2026 in Malta: 3rd place, with camera and inverse-kinematics sorting, learned pouring and cloth folding.">
+<meta property="og:url" content="https://www.peterkernohan.com/projects/ieee-grc-malta.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Peter Kernohan">
+<meta property="og:image" content="https://www.peterkernohan.com/assets/images/so101-assistive-arm/web/malta-competition-table.webp">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav aria-label="Main navigation">
+    <a class="nav-logo" href="../index.html">
+      <span class="nav-logo-name">Peter Kernohan</span>
+      <span class="nav-logo-sub">Robotics &amp; Electronics Engineering</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#about">About</a></li>
+      <li><a href="../index.html#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="case-page" tabindex="-1">
+    <a class="back-link" href="../index.html#projects">← Back to project timeline</a>
+    <p class="project-category" style="margin-top:32px">Competition · Robot Manipulation</p>
+    <h1>3rd Place at the IEEE Global Robot Championship 2026</h1>
+    <p class="case-summary">Our team, TORC, represented IEEE UK &amp; Ireland in the Robot Arm AI Challenge in Malta and won 3rd place with two low-cost SO-101 arms sorting, pouring and folding.</p>
+
+    <figure class="case-hero-media event-feature">
+      <img src="../assets/images/so101-assistive-arm/web/malta-competition-table.webp" alt="Our two SO-101 arms at the competition table with coloured shapes, sorting bins and an audience behind" width="1200" height="1600">
+      <figcaption>Our table during the Robot Arm AI Challenge, ready for the sorting game, with the audience watching from the stands.</figcaption>
+    </figure>
+
+    <div class="case-meta">
+      <span>Team TORC</span>
+      <span>28–29 November 2026 · Malta</span>
+      <span>Representing IEEE UK &amp; Ireland</span>
+    </div>
+    <div class="case-meta">
+      <span>3rd place</span>
+      <span>Dual SO-101 arms</span>
+      <span>Camera + inverse kinematics</span>
+      <span>ACT and SmolVLA policies</span>
+    </div>
+
+    <section id="results">
+      <h2>What happened in Malta</h2>
+      <p>In November 2026 our team, TORC, took the SO-101 arms to the Robot Arm AI Challenge at the IEEE Global Robot Championship in Malta (28–29 November), representing IEEE UK &amp; Ireland, and won 3rd place. The challenge was made up of sorting, pouring and cloth-folding tasks.</p>
+      <div class="result-stats" aria-label="Headline results">
+        <div><strong>86%</strong><span>of pieces sorted into the right bin by colour</span></div>
+        <div><strong>82%</strong><span>of pieces sorted into the right bin by shape</span></div>
+        <div><strong>~14</strong><span>pieces sorted correctly in 5 minutes</span></div>
+        <div><strong>98%</strong><span>rice pours on target with the learned model, within 5 cm of its training area</span></div>
+      </div>
+      <p>The biggest lesson: for our setup, a camera that finds each object plus maths that works out exactly how to move the arm to it (inverse kinematics, or IK) did better than letting a learned model (ACT) drive the arm directly.</p>
+      <h3>What we measured</h3>
+      <ul>
+        <li><strong>Sorting by colour:</strong> 86% of pieces went into the right bin, using the camera and IK.</li>
+        <li><strong>Sorting by shape:</strong> 82% of pieces went into the right bin, using the camera and IK.</li>
+        <li><strong>Sorting speed:</strong> about 14 pieces sorted correctly in 5 minutes.</li>
+        <li><strong>Pouring rice (learned model, ACT):</strong> trained on 70 demonstrations. When the cup was within 5 cm of where it was trained, it worked 98% of the time; within 8 cm, 87%. Outside the area it was trained on, it did not work at all.</li>
+        <li><strong>Pouring rice (IK):</strong> a full pour worked 62% of the time.</li>
+        <li><strong>Pouring rice (SmolVLA, a larger vision-language model):</strong> 3 successful pours out of 12, even after 250 demonstrations.</li>
+        <li><strong>Folding cloth (ACT):</strong> got the first fold 67% of the time, but could not do the second fold.</li>
+        <li><strong>Folding cloth (IK):</strong> folded two cloths, scoring 49%.</li>
+      </ul>
+      <div class="event-gallery">
+        <figure><a href="../assets/images/so101-assistive-arm/web/malta-setup-day.webp"><img src="../assets/images/so101-assistive-arm/web/malta-setup-day.webp" alt="Empty competition table with camera poles and orange 3D-printed clamps, team members setting up behind it" width="1200" height="1600" loading="lazy"></a><figcaption>Setup day: mounting the camera poles with our 3D-printed clamps.</figcaption></figure>
+        <figure><a href="../assets/images/so101-assistive-arm/web/malta-arena-selfie.webp"><img src="../assets/images/so101-assistive-arm/web/malta-arena-selfie.webp" alt="Peter in a team shirt and championship lanyard in front of the lit-up arena" width="900" height="1600" loading="lazy"></a><figcaption>In the arena on competition day.</figcaption></figure>
+        <figure><a href="../assets/images/so101-assistive-arm/web/malta-medal.webp"><img src="../assets/images/so101-assistive-arm/web/malta-medal.webp" alt="Robot Championships IEEE Malta medal held in a hand" width="900" height="1600" loading="lazy"></a><figcaption>Our medal from the Robot Championships in Malta, where we won 3rd place.</figcaption></figure>
+      </div>
+      <p>The learned models worked well close to where they had been trained, but failed once objects were moved outside that area. The sorting code our team used is open source on <a href="https://github.com/Stef188/ieee-sorter-team" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+    </section>
+
+    <section id="background">
+      <h2>Where the arms came from</h2>
+      <p>The arms, training board and pouring policy were first built for our <a href="so101-assistive-arm.html">EE397 community project on low-cost assistive robot arms</a>, designed with Naas Men’s Shed. The project report and video are on that page.</p>
+    </section>
+
+    <section id="tools">
+      <h2>Technologies &amp; tools</h2>
+      <div class="case-meta"><span>SO-101 Arms</span><span>LeRobot</span><span>ACT</span><span>SmolVLA</span><span>OpenCV</span><span>Inverse Kinematics</span><span>Python</span><span>3D Printing (PLA+)</span></div>
+    </section>
+
+    <div class="project-pagination"><a class="back-link" href="so101-assistive-arm.html">← Low-Cost Assistive Robotic Arms (EE397)</a><a class="back-link" href="mobile-manipulator.html">Autonomous Household Sorting Robot →</a></div>
+  </main>
+
+  <footer>Peter Kernohan · Robotics &amp; Intelligent Devices · <a href="mailto:peterjohnkernohan@gmail.com">Contact</a></footer>
+</body>
+</html>
