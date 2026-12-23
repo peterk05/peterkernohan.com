@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peter's World</title>
+<meta name="description" content="Drive a rover around my own planet. Every competition, project and place I’ve worked on builds itself when you get there.">
+<link rel="canonical" href="https://www.peterkernohan.com/world/">
+<meta property="og:title" content="Peter's World">
+<meta property="og:description" content="Drive a rover around my own planet. Every competition, project and place I’ve worked on builds itself when you get there.">
+<meta property="og:url" content="https://www.peterkernohan.com/world/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Peter Kernohan">
+<meta property="og:image" content="https://www.peterkernohan.com/world/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>#back{display:block;margin-top:14px;padding:6px 0;color:var(--soft);font-size:15px;text-align:center}</style>
+<style>
+@font-face{font-family:Unbounded;font-weight:700;src:url(fonts/u7.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;font-weight:500;src:url(fonts/f5.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;font-weight:600;src:url(fonts/f6.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light;--ink:#1d2433;--soft:#5a6377;--paper:#fff;--line:#e4e7ee;--hot:#ff5a1f;--hotink:#b8380a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe8f4;color:var(--ink);font:500 16px/1.5 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+h1,h2,.big{font-family:Unbounded,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+button,a.btn{font:600 16px/1 Figtree,system-ui,sans-serif;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:14px;border:0;text-decoration:none;background:#eef1f6}
+.btn.hot{background:var(--hot);color:#1d0d05}.btn:disabled{opacity:.45;cursor:default}
+#stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<style>
+#intro{position:fixed;left:max(24px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:min(430px,calc(100% - 48px));padding:26px 28px 28px;background:var(--paper);border-radius:24px;box-shadow:0 18px 50px rgba(20,30,55,.22);transition:transform .5s cubic-bezier(.5,0,.8,.4),opacity .4s}
+#intro h1{font-size:clamp(30px,7vw,40px)}#intro p{margin:12px 0 20px;color:var(--soft);font-size:17px;text-wrap:pretty}
+#loadbox{height:46px;display:flex;flex-direction:column;justify-content:center;gap:8px}#loadbox div{height:8px;border-radius:4px;background:#eef1f6;overflow:hidden}#bar{display:block;height:100%;width:2%;background:var(--hot);transition:width .25s}#doing{font-size:15px;color:var(--soft)}
+#start{display:none;gap:10px}#start .btn{min-height:52px;font-size:17px;white-space:nowrap}#go{flex:1}.ready #start{display:flex}.ready #loadbox{display:none}
+.play #intro{transform:translateY(130%);opacity:0;pointer-events:none;visibility:hidden;transition:transform .5s,opacity .4s,visibility 0s .5s}
+</style>
+<main id="intro">
+  <h1>Peter Kernohan</h1>
+  <p>Robotics student at Maynooth. This is my own little world. Drive the rover up to each thing I've done and it builds itself.</p>
+  <div id="loadbox"><div><span id="bar"></span></div><span id="doing">Starting up</span></div>
+  <div id="start"><button id="go" class="btn hot">Start driving</button><button id="goSound" class="btn">With sound</button></div>
+  <a id="back" href="/">Back to the portfolio</a>
+</main>
+
+<style>
+.hud{opacity:0;pointer-events:none;transition:opacity .4s}.play .hud{opacity:1;pointer-events:auto}
+#top{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:10px;align-items:flex-start;pointer-events:none!important}#top>*{pointer-events:auto}
+.pill{display:flex;align-items:center;background:var(--paper);border-radius:16px;box-shadow:0 6px 22px rgba(20,30,55,.16)}
+#places{gap:10px;min-height:48px;padding:0 16px;border:0}#places svg{flex:none}#count{white-space:nowrap}
+#tools{margin-left:auto;padding:2px}#tools button{width:44px;height:44px;border:0;border-radius:14px;background:none;display:grid;place-items:center}#tools button:hover{background:#eef1f6}#sound .off{display:block}#sound .wave{display:none}#sound[aria-pressed=true] .off{display:none}#sound[aria-pressed=true] .wave{display:block}
+#track{display:none;padding:7px 12px;margin:0 auto}#track button{position:relative;border:0;background:none;width:82px;padding:4px 0 2px;display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--soft)}#track i{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #c3cad8;z-index:1;transition:.25s}#track button+button::before{content:'';position:absolute;top:10px;right:50%;width:100%;height:3px;background:#dfe4ed}#track .done i{background:var(--hot);border-color:var(--hot)}#track .done{color:var(--ink)}#track button.done+button.done::before{background:var(--hot)}#track .here i{transform:scale(1.35);box-shadow:0 0 0 4px rgba(255,90,31,.25)}
+@media(min-width:1180px){#track{display:flex}}
+#guide{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 62px);left:14px;gap:8px;padding:8px 14px 8px 10px;font-size:15px;opacity:0;transition:opacity .3s}.play #guide.on{opacity:1}#guide b{font-weight:600}#gd{color:var(--soft);font-variant-numeric:tabular-nums}
+</style>
+<div id="top" class="hud">
+  <button id="places" class="pill" aria-expanded="false" aria-controls="list"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18s6-5.2 6-10A6 6 0 0 0 4 8c0 4.800 6 10 6 10Z"/><circle cx="10" cy="8" r="2"/></svg><span id="count">0 of 9 built</span></button>
+  <nav id="track" class="pill" aria-label="Journey"></nav>
+  <div id="tools" class="pill">
+    <button id="view" title="Camera: behind the rover" aria-label="Camera: behind the rover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3v10.500H4Z"/><circle cx="12" cy="13" r="3.200"/></svg></button>
+    <button id="time" title="Light: follows the story" aria-label="Light: follows the story"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></svg></button>
+    <button id="sound" title="Sound" aria-label="Sound" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="wave" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 10 4.500 4.500M20.500 10 16 14.500"/></svg></button>
+    <button id="quality" title="Quality" aria-label="Quality"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h7M15 17h5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg></button>
+  </div>
+</div>
+<div id="guide" class="hud pill" aria-live="off"><svg id="ga" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2.500 17.500 18 11 14.400 4.500 18Z" fill="#ff5a1f"/></svg><span>Next: <b id="gn"></b></span><span id="gd"></span></div>
+
+<style>
+#card{position:fixed;right:20px;bottom:20px;width:372px;background:var(--paper);border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(20,30,55,.26);transform:translateX(calc(100% + 40px));transition:transform .5s cubic-bezier(.2,1.1,.3,1);display:grid}
+#card.on{transform:none}#pic{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}#pic[hidden]{display:none}
+#card .in{padding:18px 20px 20px}#cd{color:var(--soft);font-size:15px}#ct{font-size:21px;margin:3px 0 12px;text-wrap:balance}
+#card .stat{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#sn{font-size:30px;color:var(--hotink)}#sl{color:var(--soft)}#cp{margin:10px 0 16px;text-wrap:pretty}
+#card .row{display:flex;gap:10px}#card .row .hot{flex:1}
+@media(max-width:760px){#card{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;grid-template-columns:auto minmax(0,1fr);transform:translateY(calc(100% + 40px))}#pic{width:104px;height:100%;aspect-ratio:auto}#card .in{padding:13px 15px 14px;grid-column:2}#pic[hidden]~.in{grid-column:1/-1}#ct{font-size:17px;margin:1px 0 5px}#sn{font-size:21px}#sl{font-size:14px}#cp{font-size:14.500px;line-height:1.4;margin:5px 0 11px}#card .btn{min-height:44px;padding:0 14px}}
+#list{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 58px);left:14px;width:min(380px,calc(100% - 28px));max-height:calc(100% - 100px);overflow:auto;background:var(--paper);border-radius:22px;box-shadow:0 18px 50px rgba(20,30,55,.28);padding:18px 12px 14px;opacity:0;transform:translateY(-10px);pointer-events:none;transition:.22s;z-index:5;visibility:hidden}#list.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+#list header{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px 10px}#list h2{font-size:20px}#closeList{width:44px;height:44px;border:0;background:none;border-radius:12px}
+#rows{list-style:none;margin:0;padding:0}#rows button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:9px 10px;border:0;background:none;border-radius:14px;line-height:1.3}#rows button:hover{background:#f3f5f9}#rows i{flex:none;width:16px;height:16px;border-radius:50%;border:3px solid #c3cad8}#rows .done i{background:var(--hot);border-color:var(--hot)}#rows span{flex:1}#rows b{display:block;font-weight:600}#rows small{font-size:14px;color:var(--soft)}#rows em{font-style:normal;color:var(--hotink)}
+#list footer{display:flex;gap:10px;padding:12px 8px 0;flex-wrap:wrap}#list footer .btn{flex:1 1 auto;white-space:nowrap;padding:0 14px}
+#joy{position:fixed;display:none;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.75);pointer-events:none}#knob{position:absolute;left:33px;top:33px;width:56px;height:56px;border-radius:50%;background:var(--hot);box-shadow:0 4px 12px rgba(20,30,55,.3)}
+#boost{display:none;position:fixed;right:20px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 24px);width:76px;height:76px;border-radius:50%;border:0;background:var(--paper);box-shadow:0 6px 22px rgba(20,30,55,.2);font-size:15px;touch-action:none}@media(max-width:760px){body:has(#card.on) #boost{display:none!important}}#boost.on{background:var(--hot)}@media(pointer:coarse){.play #boost{display:block}}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}@media(max-width:760px){#toast{bottom:auto;top:46%}}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .24s;z-index:4}#fade.on{opacity:1}
+#nuts{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 62px);right:14px;gap:7px;padding:0 13px 0 10px;min-height:44px;border:0;font-variant-numeric:tabular-nums}
+#map{position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));width:150px;height:166px;pointer-events:none!important;filter:drop-shadow(0 4px 10px rgba(20,30,55,.28))}@media(max-width:760px){#map{width:104px;height:115px}body:has(#card.on) #map{display:none}}body:has(#card.on) #nuts{display:none}
+#race{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);display:none;gap:12px;padding:6px 6px 6px 18px;white-space:nowrap}.racing #race{display:flex}.racing #guide,.racing #nuts,.racing #track{display:none}#tm{font-size:21px;font-variant-numeric:tabular-nums;min-width:92px}#sp{font-weight:600;font-variant-numeric:tabular-nums}#sp:empty{display:none}#sp.up{color:#12733c}#sp.dn{color:#b3261e}#cpn{color:var(--soft);font-size:15px}#quit{min-height:44px;padding:0 14px}
+#big{position:fixed;left:0;right:0;top:26%;text-align:center;font-size:clamp(76px,17vw,150px);color:#fff;text-shadow:0 5px 0 var(--hotink),0 12px 34px rgba(20,30,55,.4);pointer-events:none}
+#result{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(370px,calc(100% - 32px));background:var(--paper);border-radius:24px;padding:26px;box-shadow:0 18px 50px rgba(20,30,55,.3);opacity:0;visibility:hidden;transition:.25s;z-index:6}#result.on{opacity:1;visibility:visible;transform:translate(-50%,-50%)}#rt{font-size:46px;color:var(--hotink);margin-top:6px}#rs{margin:8px 0 18px;color:var(--soft)}#result .row{display:flex;gap:10px}#result .hot{flex:1}
+#list h3{font:700 16px/1.2 Unbounded,system-ui,sans-serif;margin:16px 10px 6px}#games{list-style:none;margin:0;padding:0}#games li{display:flex;align-items:center;gap:12px;padding:8px 10px}#games span{flex:1;line-height:1.3}#games b{display:block;font-weight:600}#games small{font-size:14px;color:var(--soft)}#games .btn{min-height:44px}
+#paints{display:flex;gap:6px}#paints button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;background:var(--c);color:#fff;font-size:14px}#paints button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}#paints .no{background:#eef1f6;color:var(--soft);box-shadow:inset 0 0 0 3px var(--c)}#paints button:not(.no) span{display:none}
+</style>
+<article id="card" aria-live="polite"><img id="pic" alt="" hidden><div class="in"><div id="cd"></div><h2 id="ct"></h2><div class="stat"><span id="sn" class="big"></span><span id="sl"></span></div><p id="cp"></p><div class="row"><a id="cl" class="btn hot" href="https://www.peterkernohan.com/" target="_blank" rel="noopener">See the project</a><button id="cx" class="btn">Close</button></div></div></article>
+<section id="list" aria-label="Places and games"><header><h2>Places and games</h2><button id="closeList" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header><ul id="rows"></ul><h3>Challenges</h3><ul id="games"><li><span><b>Timed lap</b><small id="gt"></small></span><button id="goRace" class="btn hot">Race</button></li><li><span><b>Bowling</b><small id="gb"></small></span><button id="goBowl" class="btn">Go</button></li><li><span><b>Gold nuts</b><small id="gg"></small></span></li><li><span><b>Rover paint</b></span><div id="paints"></div></li></ul><footer><button id="all" class="btn hot">Build everything</button><button id="reset" class="btn">Tidy up props</button><button id="world" class="btn"></button></footer></section>
+<button id="nuts" class="hud pill" aria-label="Gold nuts and challenges"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path fill="#f0ae12" fill-rule="evenodd" d="M10 1 18 5.500v9L10 19l-8-4.500v-9ZM10 6.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z"/></svg><span id="nn"></span></button>
+<canvas id="map" class="hud" role="img" aria-label="Map of the island"></canvas>
+<div id="race" class="pill"><span id="tm" class="big">0:00.0</span><span id="sp"></span><span id="cpn"></span><button id="quit" class="btn">Quit</button></div><div id="big" class="big" aria-live="assertive"></div>
+<section id="result" aria-live="polite"><h2>Lap finished</h2><div id="rt" class="big"></div><p id="rs"></p><div class="row"><button id="again" class="btn hot">Race again</button><button id="done" class="btn">Done</button></div></section>
+<button id="boost" class="hud" aria-label="Boost">Boost</button>
+<div id="joy"><div id="knob"></div></div><div id="toast" role="status"></div><div id="fade"></div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/","cannon-es":"./lib/cannon-es.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

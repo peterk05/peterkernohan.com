@@ -1,0 +1,19 @@
+// The rover: a four-wheel robot platform carrying a jointed SO-101 arm.
+import * as THREE from 'three';
+import { Kit, arm } from './kit.js';
+const PI = Math.PI;
+export function makeRover(scene) {
+  const root = new THREE.Group(), k = new Kit(), O = '#ff5a1f', D = '#1b1e23', W = '#f3f2ee';
+  k.box('satin', D, 0, -.08, 0, 1.3, .3, 2.3, { e: .08 }).box('satin', O, 0, .16, 0, 1.46, .3, 2.36, { e: .1 }).box('satin', W, 0, .44, .02, 1.2, .1, 2.02, { e: .04 }).box('metal', '#aab1ba', 0, .53, .02, 1.08, .03, 1.9);
+  for (const s of [-1, 1]) { k.box('satin', D, s * .74, .1, 0, .12, .16, 1.3).box('satin', W, s * .755, .2, 0, .04, .13, 1); for (const z of [.82, -.82]) k.box('satin', O, s * .82, .42, z, .5, .1, 1.02, { e: .045 }).box('satin', O, s * .82, .3, z + .5, .5, .16, .1, { rx: -.5, e: .03 }).box('satin', O, s * .82, .3, z - .5, .5, .16, .1, { rx: .5, e: .03 }).beam('metal', '#8b929b', [s * .5, .3, z], [s * .72, -.12, z], .05); }
+  k.box('satin', D, 0, .0, 1.2, 1.24, .26, .14).tube('metal', '#aab1ba', [[-.62, .02, 1.34], [-.3, .06, 1.44], [.3, .06, 1.44], [.62, .02, 1.34]], .045); for (const s of [-1, 1]) k.cyl('satin', D, s * .44, .13, 1.2, .15, .12, { rx: PI / 2 }).cyl('emit', '#fff3d6', s * .44, .17, 1.27, .115, .03, { rx: PI / 2 }).box('emit', '#ff2a1c', s * .5, .22, -1.19, .24, .1, .03);
+  k.box('satin', D, 0, .56, .62, .74, .3, .5, { e: .05 }).cyl('satin', D, 0, .86, .62, .17, .15).cyl('metal', '#50545c', 0, 1.01, .62, .15, .09).box('emit', '#46e0ff', 0, .66, .875, .5, .07, .02).cyl('metal', '#aab1ba', .56, .55, -.98, .012, 1.35, { seg: 5 }).box('matte', '#19a45b', .56 - .17, 1.62, -.98, .11, .24, .012, { e: 0 }).box('matte', '#ffffff', .56 - .28, 1.62, -.98, .11, .24, .012, { e: 0 }).box('matte', O, .56 - .39, 1.62, -.98, .11, .24, .012, { e: 0 });
+  k.box('satin', '#1f8a55', -.36, .55, .1, .34, .05, .5).box('satin', D, -.36, .6, .06, .16, .05, .16).tube('satin', '#c22f3d', [[-.3, .6, .25], [-.1, .75, .3], [0, .7, .45]], .02).sign('PK 101', 0, .3, -1.195, .62, .17, { bg: '#f3f2ee', fg: '#1b1e23', ry: PI });
+  const signs = k.signs, body = k.build(); root.add(body);
+  const wheels = [0, 1, 2, 3].map(() => { const w = new Kit(); w.tor('matte', '#202226', 0, 0, 0, .33, .135, { ry: PI / 2, ts: 10, seg: 26 }).cyl('matte', '#202226', 0, -.16, 0, .4, .32, { rz: PI / 2, seg: 26 }); for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2; for (const s of [-1, 1]) { const b = a + (s > 0 ? PI / 18 : 0); w.box('matte', '#17181b', s * .09, Math.sin(b) * .43 - .035, Math.cos(b) * .43, .17, .07, .075, { rx: -b, e: .015 }); } } for (const s of [-1, 1]) { w.cyl('satin', W, s * .15, -.02, 0, .25, .04, { rz: PI / 2, seg: 22 }).cyl('satin', O, s * .17, -.03, 0, .09, .06, { rz: PI / 2, seg: 6 }); for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; w.cyl('satin', '#2a2d33', s * .172, Math.sin(a) * .165 - .01, Math.cos(a) * .165, .045, .02, { rz: PI / 2, seg: 10 }); } } const g = w.build(); scene.add(g); return g; });
+  const a = arm('#f3f2ee'); a.scale.setScalar(.56); a.position.set(0, .56, -.5); root.add(a); scene.add(root);
+  root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+  const lamp = new THREE.SpotLight('#ffe6b8', 0, 34, .55, .6, 1.2); lamp.position.set(0, .5, 1.1); lamp.target.position.set(0, -.6, 9); root.add(lamp, lamp.target);
+  const pose = [0, -.9, 2.2, .7, 0, 0, .25];
+  return { root, wheels, signs, arm: a, lamp, pose(t, turn, speed, cheer) { const T = cheer > 0 ? [Math.sin(t * 7) * .6, .05, .35, .15 + Math.sin(t * 9) * .3, Math.sin(t * 6), 0, .5 + Math.sin(t * 14) * .4] : [turn * -.7 + Math.sin(t * .7) * .12, -.95 - Math.min(.25, Math.abs(speed) * .012), 2.25 + Math.sin(t * 1.1) * .05, .75 + Math.sin(t * .9) * .08, Math.sin(t * .6) * .25, .12 + Math.max(0, Math.sin(t * .8 - .5)) * .3]; if (T.length === 7) T.splice(5, 1); T.forEach((v, i) => pose[i] += (v - pose[i]) * .12); a.userData.pose(pose); } };
+}
