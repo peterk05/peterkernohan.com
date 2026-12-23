@@ -100,7 +100,7 @@ export function makeWorld(scene) {
       #endif
       #include <project_vertex>`); }; const key = m.customProgramCacheKey ? m.customProgramCacheKey() : ''; m.customProgramCacheKey = () => key + 'sway' + amt; }
 
-  const bare = (x, z) => { const q = groundOf(x, z); return q.w > .35 && 'zurich malta leixlip roboriotz'.includes(q.p.id); };
+  const bare = (x, z) => { const q = groundOf(x, z); return q.w > .35 && 'zurich malta leixlip pickplace'.includes(q.p.id); };
   // Grass, flowers, rocks, bushes
   const blade = []; const bn = []; for (let i = 0; i < 6; i++) { const a = i * 1.05, r = .13 * (i % 3), x = Math.cos(a * 2.4) * r, z = Math.sin(a * 2.4) * r, w = .055, h = .42 + (i % 3) * .13, lx = Math.cos(a) * .14, lz = Math.sin(a) * .14; blade.push(x - Math.sin(a) * w, 0, z + Math.cos(a) * w, x + Math.sin(a) * w, 0, z - Math.cos(a) * w, x + lx, h, z + lz); for (let j = 0; j < 3; j++) bn.push(0, 1, 0); }
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(blade, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(bn, 3));
