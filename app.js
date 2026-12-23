@@ -1,42 +1,6 @@
 // Project Data
 const projectsData = [
     {
-        id: 'roborio-combat',
-        title: 'RoboRiotz Featherweight Combat Robot',
-        category: 'Robotics Competition',
-        role: 'Team Lead & Technical Architect',
-        duration: 'May 2025 - August 2025',
-        teamSize: 5,
-        funding: '€2000 sourced from sponsors',
-        shortDescription: 'Led a 5-person team to design and build a 12 kg featherweight combat robot for RoboRiotz 2025 competition with advanced weapon dynamics and control systems.',
-        fullDescription: 'Directed the design, fabrication, and validation of a competitive featherweight combat robot. Managed project timeline, technical specifications, and cross-functional team coordination. This project exemplified leadership in high-stakes robotics competition where precision engineering directly translates to competitive advantage.',
-        longProcess: 'The RoboRiotz Featherweight Combat Robot project commenced with comprehensive research into existing competitive designs, particularly focusing on torque reaction weapon systems employed by successful competitors. Our team conducted extensive literature review on combat robotics from Robot Wars archives and contemporary BattleBots designs. We selected a torque reaction strategy, where rapid motor reversal causes the entire robot to rotate around fixed wheels, delivering weapon strikes through pure angular momentum.<br><br>Motor selection represented a critical design decision. We evaluated multiple options for drivetrain and weapon motors, ultimately selecting high-torque, high-RPM motors suitable for both rapid acceleration and consistent weapon spin maintenance. Using MATLAB, I developed comprehensive mathematical models to calculate angular momentum transfer, weapon rotational dynamics, and maximum achievable force from the system. These models informed motor specifications and validated our weapon design approach before fabrication.<br><br>Power system integration proved challenging. We sourced a high-capacity LiPo battery (6S configuration) and selected appropriate Electronic Speed Controllers (ESCs) capable of handling rapid directional changes without failure. We implemented anti-spark connectors and battery management systems to ensure reliability during competition. Extensive testing validated that our power delivery system could sustain full weapon spin while maintaining drive motor responsiveness.<br><br>Mechanical design required balancing multiple constraints: structural rigidity for impact absorption, weight distribution for stability during weapon engagement, and wheel configuration for grip and maneuverability. We constructed the frame from steel to withstand combat impacts while maintaining the 12 kg weight limit. Wheel selection focused on arena-appropriate materials that provided grip without excessive friction.<br><br>Throughout the 4-month project, our 5-person team collaborated closely. I coordinated task allocation, ensuring each member\'s contributions aligned with overall specifications. We conducted iterative testing, identifying mechanical stress points and refining designs accordingly. Late-stage testing revealed unexpected motor heating under sustained weapon operation, prompting thermal management modifications including heatsink integration and duty cycle optimization.<br><br>The project culminated in a validated combat platform that performed well in competition, demonstrating the effectiveness of our mathematical modeling and systems integration approach. Competition performance validated our design decisions and provided invaluable feedback for future iterations. Key learnings included the importance of thermal management in high-performance motors and the critical role of rigorous mathematical modeling in predicting real-world performance.',
-        technologies: ['MATLAB', 'Motor Control', 'ESC Configuration', 'CAD Design', 'Systems Engineering', 'Project Management'],
-        bgColor: 'var(--color-bg-1)',
-        icon: '⚔️',
-        technicalDetails: [
-            'Weight: 12 kg (Featherweight class)',
-            'Weapon: Torque reaction rotating system',
-            'Motor Configuration: High-torque drivetrain with weapon motor',
-            'Power: 6S LiPo battery (22.2V)',
-            'Frame Material: Steel construction',
-            'ESC: Dual channels for independent motor control',
-            'Control: Radio frequency remote control'
-        ],
-        images: [
-            { caption: 'Combat robot CAD design and specifications' },
-            { caption: 'Motor and drivetrain component layout' },
-            { caption: 'Weapon system assembly and testing' },
-            { caption: 'Complete chassis integration' },
-            { caption: 'Laboratory testing and validation' },
-            { caption: 'Competition arena deployment' }
-        ],
-        videos: [
-            { title: 'Combat Robot Competition Performance', description: 'Full match footage demonstrating weapon effectiveness and autonomous control' },
-            { title: 'Weapon Dynamics and MATLAB Modeling', description: 'Mathematical validation of angular momentum calculations and performance predictions' }
-        ]
-    },
-    {
         id: 'pick-place-robot',
         title: 'Autonomous Pick-and-Place Navigation Robot',
         category: 'Autonomous Systems',
