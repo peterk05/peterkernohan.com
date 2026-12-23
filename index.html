@@ -76,6 +76,11 @@ h1,h2,h3,p,ul{margin:0}
 .actions{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem}
 .btn:hover{border-color:var(--ink)}
+.world{display:block;position:relative;margin-top:48px;border-radius:10px;overflow:hidden;color:#fff;text-decoration:none;background:#0d2433}
+.world img{display:block;width:100%;height:clamp(260px,34vw,400px);object-fit:cover;object-position:50% 62%}
+.world span{position:absolute;left:0;right:0;bottom:0;padding:72px 24px 22px;background:linear-gradient(transparent,rgba(5,14,26,.88));display:grid;gap:4px}
+.world b{font-size:1.5rem;font-weight:600;line-height:1.2}
+.world:hover b,.world:focus-visible b{text-decoration:underline;text-underline-offset:4px}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.primary:hover{background:#2c3a4b}
 .hero figure{margin:0}
@@ -191,7 +196,8 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
       </ul>
       <p class="looking">Open to placements and projects in robot learning, manipulation and automation, including manufacturing and off-site construction.</p>
       <div class="actions">
-        <a class="btn primary" href="mailto:peterjohnkernohan@gmail.com">Email me</a>
+        <a class="btn primary" href="world/">Explore my world</a>
+        <a class="btn" href="mailto:peterjohnkernohan@gmail.com">Email me</a>
         <a class="btn" href="https://github.com/peterk05" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="btn" href="https://www.linkedin.com/in/peter-kernohan-a4b788356/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
@@ -202,6 +208,10 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
     </figure>
   </div>
 </section>
+
+<div class="wrap">
+  <a class="world" href="world/"><img src="world/img/share.jpg" width="1200" height="630" alt="A rover carrying a robot arm drives down a glowing road at night on a planet of giant mushrooms and crystals, with a ringed planet in the sky"><span><b>Explore my world</b>Drive a rover around my own planet and watch each project build itself.</span></a>
+</div>
 
 <section id="projects" class="section" aria-labelledby="work-title">
   <div class="wrap">
