@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the chip in 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--hi:#ffe600;--ink:#f4f4f0;--soft:#b9b9b1;--card:#131312e0}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#0d0e0f;color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab}#stage:active{cursor:grabbing}canvas{display:block;width:100%;height:100%}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 60% 45%,transparent 45%,#0009 110%)}
+#card{position:fixed;left:24px;bottom:24px;width:min(432px,38vw);background:var(--card);padding:20px 22px}
+h1{font-weight:500;font-size:28px;line-height:1.12;margin:0 0 8px;letter-spacing:-.015em;text-wrap:balance}
+p{margin:0 0 12px}.note{color:var(--soft);font-size:14px}
+#why{border-top:1px solid #ffffff38;padding-top:10px}#why:empty{display:none}#why b{display:block}
+.m,.m *{font-family:"JetBrains Mono",monospace;font-variant-ligatures:none}
+#route{display:flex;flex-wrap:wrap;gap:3px 0;margin:0 0 12px;font-size:13px;color:var(--soft)}#route span{padding:1px 6px;position:relative;margin-right:12px;border-bottom:3px solid #ffffff30}#route span:not(:last-child)::after{content:'→';position:absolute;right:-12px;color:var(--soft)}#route .on{color:#06222b;background:#3fd6f7;border-color:#3fd6f7;font-weight:700}#route .in{background:#ffc400;border-color:#ffc400;color:#111}
+#nx{position:absolute;left:0;top:0;border:2px dashed #fff;visibility:hidden}#nx::after{content:'Next zoom';position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-size:13px;white-space:nowrap;background:#fff;color:#111;padding:0 6px;font-weight:700}
+#code{margin:0 0 14px;display:grid;gap:2px}#code div{display:grid;grid-template-columns:104px minmax(0,1fr);padding:4px 8px;margin:0 -8px;font-size:14px;color:var(--soft)}
+#code .on{background:var(--hi);color:#111}#code .m{font-size:14.5px;font-weight:700}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{font:500 16px "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:#131312e0;border:1.5px solid #f4f4f0;min-height:44px;padding:0 15px;cursor:pointer}
+button:focus-visible{outline:3px solid #7ea2ff;outline-offset:2px}button:disabled{opacity:.35;cursor:default}
+#card button{padding:0 11px}#next,#sw{background:var(--ink);color:#111}#sw{background:var(--hi);border-color:var(--hi)}
+#rail{background:#131312a8;padding:6px 10px;position:fixed;right:16px;top:50%;transform:translateY(-50%);display:grid;justify-items:end}
+#rail button{border:0;background:none;min-height:40px;padding:0 4px;font-size:14px;color:var(--soft);display:flex;gap:10px;align-items:center;text-shadow:0 0 6px #000,0 0 2px #000}#rail button::after{content:"";width:9px;height:9px;border:1.5px solid currentColor;background:#111}
+#rail [aria-current=true]{color:var(--ink);font-weight:700}#rail [aria-current=true]::after{background:var(--hi);border-color:var(--hi)}
+#scale{position:fixed;left:24px;top:20px;text-shadow:0 0 8px #000}#scale b{font-size:30px;font-weight:500;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+#tip{position:fixed;right:20px;bottom:22px;text-align:right;text-shadow:0 0 6px #000}
+#labs{position:fixed;inset:0;pointer-events:none}#labs svg{position:absolute;inset:0;width:100%;height:100%}#labs line{stroke:#fff;stroke-width:1.2;opacity:.85}
+#labs button{position:absolute;left:0;top:0;pointer-events:auto;min-height:30px;padding:2px 9px;font-size:14px;border:0;background:#0d0e0fcc;white-space:nowrap}#labs button:hover{background:#f4f4f0;color:#111}#labs button[aria-pressed=true]{background:var(--hi);color:#111}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0d0e0f;transition:opacity .8s;padding:24px}#load.gone{opacity:0;pointer-events:none}
+a{color:inherit}
+@media(max-width:820px){#card{left:0;right:0;bottom:0;width:auto;padding:14px 16px;max-height:52vh;overflow:auto}h1{font-size:22px}#rail{top:8px;right:8px;transform:none;padding:4px 6px}#rail button{font-size:0;min-height:30px}#tip{display:none}#scale{left:16px;top:12px}#scale b{font-size:22px}#labs button{font-size:13px;padding:1px 6px;min-height:26px}#code{margin-bottom:10px}}
+@media(max-height:640px) and (min-width:821px){#card{padding:12px 16px;bottom:10px}h1{font-size:22px}#rail button{min-height:32px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="../menu.css"><style>#study-menu{position:fixed!important;top:0;left:0;right:0}#scale{margin-top:44px}@media(max-width:820px){#rail{margin-top:44px}}</style></head><body><nav id="study-menu" aria-label="Study sites"><a href="../">Study</a><a href="../practice/">Practice</a><a href="../trainer/">Trainer</a><a href="../optimiser/">Optimiser</a><a href="../chip/">Chip</a><a href="../chip-3d/" aria-current="page">3D chip</a></nav>
+<div id="stage" aria-label="3D view. Scroll to fly deeper, drag to look around."></div><div id="vig"></div>
+<div id="labs"><svg aria-hidden="true"></svg><div></div><i id="nx"></i></div>
+<div id="scale"><b></b><span class="note">across this view</span></div>
+<div id="card"><h1 id="ti">Inside the chip in 3D</h1><p id="tx" aria-live="polite"></p><div id="route" aria-label="Where you are on the route"></div><div id="code"></div><p id="why"></p>
+<div class="row"><button id="back">Back</button><button id="next">Go deeper</button><button id="sw" hidden></button><button id="play">Play all</button></div></div>
+<nav id="rail" aria-label="Depth"></nav>
+<div id="tip" class="note">Scroll to fly, drag to look around,<br>click a label for what it does.<br><a href="../chip/">The flat diagram</a></div>
+<div id="load"><p id="lt">Building the chip…</p></div>
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// World units are millimetres. The origin is the PMOS channel of the RB0 driver, on the silicon surface,
+// so tiny geometry keeps full precision. Package-centred parts live in group `mm`, offset by C.
+const C=new T.Vector3(.675,0,1.15),MU=.001,NM=1e-6;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=(x,a,b)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+
+const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.82;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+$('stage').append(ren.domElement);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,1000);scene.background=new T.Color('#101213');
+const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment(ren),.04).texture;
+const key=new T.DirectionalLight('#fff3e2',2.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key,key.target);
+const rim=new T.DirectionalLight('#9fc0ff',1.3);scene.add(rim,rim.target);
+const mm=new T.Group();mm.position.copy(C);scene.add(mm);
+const std=(color,metalness,roughness,o={})=>new T.MeshStandardMaterial({color,metalness,roughness,...o});
+const mesh=(g,m,p,x=0,y=0,z=0,sh=true)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=sh;p.add(o);return o};
+const box=(p,m,x,y,z,w,h,d)=>mesh(new T.BoxGeometry(w,h,d),m,p,x,y,z);
+const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+const grain=canvas(512,512,(g,w,h)=>{const d=g.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){const v=110+rnd()*90;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)});grain.colorSpace=T.NoColorSpace;grain.wrapS=grain.wrapT=T.RepeatWrapping;
+const M={cu:std('#d08a55',1,.3),tin:std('#d5d8da',1,.27),au:std('#f2bd3c',1,.2),al:std('#cfd4d8',1,.32),w:std('#6f7580',1,.42),si:std('#575b6e',.55,.36),ag:std('#a9adb0',.7,.6),steel:std('#c9cdd1',1,.25)};
+const glow=(c,i=2.5)=>new T.MeshStandardMaterial({color:'#000',emissive:c,emissiveIntensity:i});
+const tube=(pts,r,m,p,n=40)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),n,r,8),m,p);
+
+/* ---------- board ---------- */
+const BY=-2.45,board=new T.Group();mm.add(board);
+const LED=[-22,-15],RES=[-6.35,-16];
+const pcb=canvas(2048,1456,(g,w,h)=>{const s=w/76,X=x=>(x+40)*s,Y=z=>(z+33)*s;g.fillStyle='#0d4a35';g.fillRect(0,0,w,h);
+ g.lineCap=g.lineJoin='round';const tr=(pts,l=.9,c='#17684b')=>{g.strokeStyle=c;g.lineWidth=l*s;g.beginPath();pts.forEach(([x,z],i)=>g[i?'lineTo':'moveTo'](X(x),Y(z)));g.stroke()};
+ for(let i=0;i<20;i++){const x=-24.13+i*2.54;if(i!=7&&i<16)tr([[x,-7.62],[x,-11-(i%5)*1.1],[x+3+(i%3),-13.5-(i%5)*1.1],[x+3+(i%3),-29]],.45);tr([[x,7.62],[x,10+(i%4)],[x-2,12+(i%4)],[x-2,18]],.45)}
+ tr([[-6.35,-7.62],[-6.35,-16]],1);tr([[-17,-16],[LED[0]+1.27,LED[1]]],1);tr([[LED[0]-1.27,LED[1]],[-30,-15],[-34,-11],[-34,18]],1.4);
+ g.fillStyle='#e9ecea';g.strokeStyle='#e9ecea';g.lineWidth=.22*s;g.strokeRect(X(-27),Y(-6.4),54*s,12.8*s);g.beginPath();g.arc(X(LED[0]),Y(LED[1]),3.3*s,0,7);g.stroke();
+ g.font=`700 ${1.9*s}px "Hanken Grotesk",sans-serif`;g.fillText('RB0',X(-5),Y(-10));g.fillText('R1 330',X(-14.5),Y(-19));g.fillText('LED1',X(-24.5),Y(-20));g.fillText('X1 4 MHz',X(15),Y(-23.4));
+ const pad=(x,z,r=.95)=>{g.fillStyle='#d9c9a0';g.beginPath();g.arc(X(x),Y(z),r*s,0,7);g.fill()};for(let i=0;i<20;i++){pad(-24.13+i*2.54,-7.62);pad(-24.13+i*2.54,7.62)}[[-6.35,-16],[-17,-16],[LED[0]-1.27,-15],[LED[0]+1.27,-15],[16,-19],[21,-19]].forEach(a=>pad(...a));
+ for(let i=0;i<60;i++)pad(-38+rnd()*72,i%2?-31+rnd()*10:11+rnd()*7,.35)});
+{const b=mesh(new RoundedBoxGeometry(76,1.6,54,2,.5),std('#0c3d2c',.1,.55),board,-2,BY-.8,-6);
+ const t=mesh(new T.PlaneGeometry(76,54),new T.MeshPhysicalMaterial({map:pcb,roughness:.42,metalness:.05,clearcoat:.5,clearcoatRoughness:.3}),board,-2,BY+.012,-6);t.rotation.x=-Math.PI/2;t.castShadow=false;
+ const d=mesh(new T.PlaneGeometry(900,900),std('#1c1d1e',.1,.72,{roughnessMap:grain}),board,0,BY-6,0);d.rotation.x=-Math.PI/2;d.castShadow=false;
+ grain.repeat.set(6,6);
+ [[-37,-30],[33,-30],[-37,18],[33,18]].forEach(([x,z])=>{mesh(new T.CylinderGeometry(2,2,1,32),M.steel,board,x,BY+.5,z);mesh(new T.CylinderGeometry(1.4,1.4,3.8,20),M.steel,board,x,BY-3.5,z)});
+ // crystal, capacitors
+ const x=mesh(new T.CapsuleGeometry(2.2,6.4,8,24),M.steel,board,18.5,BY+2.3,-19);x.rotation.z=Math.PI/2;x.scale.set(1,1,.85);
+ [[12,-26],[24,-26]].forEach(([a,z])=>{const c=mesh(new T.SphereGeometry(2,28,18),std('#c98a3a',0,.45),board,a,BY+2.1,z);c.scale.z=.5});
+ const e=mesh(new T.CylinderGeometry(2.6,2.6,7,36),std('#20252c',.2,.4),board,30,BY+3.5,-8);mesh(new T.CylinderGeometry(2.45,2.45,.1,36),M.al,board,30,BY+7.05,-8);
+}
+// resistor
+{const g=new T.Group();g.position.set(-11.7,BY+1.7,-16);g.rotation.z=Math.PI/2;board.add(g);const pr=[[0,-3.3],[.9,-3.2],[1.25,-2.8],[1.25,-2.1],[1,-1.7],[1,1.7],[1.25,2.1],[1.25,2.8],[.9,3.2],[0,3.3]].map(a=>new T.Vector2(...a));mesh(new T.LatheGeometry(pr,36),std('#d9c39a',0,.5),g);
+ [['#e07b1a',2.45,1.27],['#e07b1a',1.1,1.02],['#5b3a1e',0,1.02],['#c9a227',-2.45,1.27]].forEach(([c,y,r])=>mesh(new T.CylinderGeometry(r,r,.5,36),std(c,0,.45),g,0,y));
+ tube([[-6.35,BY-.4,-16],[-6.35,BY+1.2,-16],[-6.9,BY+1.7,-16],[-8.6,BY+1.7,-16]],.28,M.tin,board);tube([[-17,BY-.4,-16],[-17,BY+1.2,-16],[-16.5,BY+1.7,-16],[-14.8,BY+1.7,-16]],.28,M.tin,board)}
+// LED
+const ledG=new T.Group();ledG.position.set(LED[0],BY,LED[1]);board.add(ledG);
+const ledM=new T.MeshPhysicalMaterial({color:'#8f0d0a',roughness:.1,metalness:0,transparent:true,opacity:.55,clearcoat:1,side:T.DoubleSide,depthWrite:false,emissive:'#ff1a10',emissiveIntensity:0}),ledDie=glow('#ff3a20',0);
+{const pr=[[0,1],[2.9,1],[2.9,2],[2.5,2],[2.5,7.1]];for(let i=1;i<=14;i++){const a=i/14*Math.PI/2;pr.push([2.5*Math.cos(a),7.1+2.5*Math.sin(a)])}
+ const l=mesh(new T.LatheGeometry(pr.map(a=>new T.Vector2(Math.max(0,a[0]),a[1])),64),ledM,ledG);l.castShadow=false;l.renderOrder=3;
+ box(ledG,M.steel,-1.27,2.2,0,.5,5.4,.5);box(ledG,M.steel,1.27,2.5,0,.5,6,.5);box(ledG,M.steel,-.75,4.6,0,1.5,1.2,.5);mesh(new T.CylinderGeometry(.85,.45,.9,32,1,true),std('#eef0f2',1,.12,{side:T.DoubleSide}),ledG,-.4,5.65,0);mesh(new T.CylinderGeometry(.45,.45,.05,24),M.steel,ledG,-.4,5.23,0);
+ box(ledG,ledDie,-.4,5.36,0,.34,.24,.34);tube([[-.4,5.5,0],[-.1,6.5,0],[.7,6.5,0],[1.27,5.5,0]],.035,M.au,ledG)}
+const ledL=new T.PointLight('#ff2a18',0,70,1.6);ledL.position.set(LED[0],BY+7,LED[1]);board.add(ledL);
+// current on the board
+const CY0='#19c8f0';const flowB=new T.Group();board.add(flowB);const fm=new T.MeshBasicMaterial({color:CY0,transparent:true,opacity:0});
+const strip=(x1,z1,x2,z2)=>{const l=Math.hypot(x2-x1,z2-z1),o=mesh(new T.PlaneGeometry(l,.6),fm,flowB,(x1+x2)/2,BY+.06,(z1+z2)/2,false);o.rotation.set(-Math.PI/2,0,-Math.atan2(z2-z1,x2-x1))};
+strip(-6.35,-7.62,-6.35,-16);strip(-17,-16,LED[0]+1.27,-15);
+
+/* ---------- package ---------- */
+const pkg=new T.Group();mm.add(pkg);
+const hull=(y0,y1,z0,z1,l0,l1)=>{const v=[[-l0,y0,-z0],[l0,y0,-z0],[l0,y0,z0],[-l0,y0,z0],[-l1,y1,-z1],[l1,y1,-z1],[l1,y1,z1],[-l1,y1,z1]],q=[[4,7,6,5],[0,1,2,3],[3,2,6,7],[1,0,4,5],[2,1,5,6],[0,3,7,4]],p=[],u=[];for(const [a,b,c,d] of q)for(const i of [a,b,c,a,c,d]){p.push(...v[i]);u.push(v[i][0]/9,(v[i][2]+v[i][1])/9)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals();return g};
+const uOpen={value:0},uT={value:0};
+const dissolve=m=>{m.onBeforeCompile=s=>{s.uniforms.uOpen=uOpen;s.uniforms.uT=uT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=(modelMatrix*vec4(position,1.)).xyz;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vL;uniform float uOpen;uniform float uT;float hh(vec3 p){return fract(sin(dot(p,vec3(12.98,78.2,37.7)))*43758.5);}
+float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+ .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+float dd=length((vL.xz-vec2(${C.x},${C.z}))*vec2(1.,1.9))+nn(vL*1.6)*2.2+nn(vL*7.)*.5-uOpen;if(dd<0.)discard;`)
+ .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(uOpen>.5)totalEmissiveRadiance+=vec3(3.2,1.1,.2)*smoothstep(.55,0.,dd);')};return m};
+const epo={color:'#1d1e20',metalness:0,roughness:.62,bumpMap:grain,bumpScale:.6};
+const shell=mesh(hull(-.5,1.9,6.92,6.6,26.1,25.7),dissolve(new T.MeshStandardMaterial({...epo,side:T.DoubleSide})),pkg);
+mesh(hull(-1.95,-.5,6.6,6.92,25.7,26.1),new T.MeshStandardMaterial(epo),pkg);
+const mark=mesh(new T.PlaneGeometry(40,9),dissolve(new T.MeshStandardMaterial({transparent:true,roughness:.8,map:canvas(2048,460,(g,w,h)=>{g.fillStyle='#c9ccca';g.font='700 150px "Hanken Grotesk",sans-serif';g.fillText('PIC16F877A-I/P',330,210);g.font='500 105px "JetBrains Mono",monospace';g.fillText('8-BIT  FLASH  5V',330,360)})})),pkg,0,1.915,0);mark.rotation.x=-Math.PI/2;mark.castShadow=false;
+{const n=mesh(new T.CylinderGeometry(1.1,1.1,.05,40),dissolve(std('#101112',0,.9)),pkg,-24.4,1.9,0);const d=mesh(new T.CylinderGeometry(.6,.6,.05,32),dissolve(std('#101112',0,.9)),pkg,-23.4,1.9,4.6)}
+const along=(s,w,h)=>{const L=2*(w+h);let a=s*L;return a<h?[-w,-a]:a<h+2*w?[-w+a-h,-h]:[w,-h+(a-h-2*w)]};
+const padAt=s=>{const p=along(s,1.4,1.3);if(Math.abs(p[0])>1.39)p[1]*=.8;return p};
+const CY='#19c8f0',hotWire=new T.MeshStandardMaterial({color:'#2fb6d8',metalness:.6,roughness:.25,emissive:CY,emissiveIntensity:.5}),hotLead=hotWire;
+const padG=[];
+for(const side of [-1,1])for(let i=0;i<20;i++){const px=-24.13+i*2.54,hot=side<0&&i==7,s=(i+.5)/20,[ix,iz]=along(s,3.7,3.3),[dx,dz]=padAt(s),mt=hot?hotLead:M.cu;
+ // outer leg
+ const legm=hot?hotLead:M.tin,sg=side; box(pkg,legm,px,0,-7.0*-sg*1,1.27,.26,1.3);box(pkg,legm,px,-1.35,-7.62*-sg,1.27,2.9,.27);box(pkg,legm,px,-4,-7.62*-sg,.46,3,.27);
+ const zo=6.9,zb=5.2,a=[px,zo],b=[px,zb],c=[ix,-iz];const dir=Math.hypot(c[0]-b[0],c[1]-b[1]),nx=-(c[1]-b[1])/dir,nz=(c[0]-b[0])/dir,w0=.5,w1=.15;
+ const sh=new T.Shape([[a[0]-w0,a[1]],[b[0]-w0*Math.min(1,.6),b[1]],[c[0]-nx*w1,c[1]-nz*w1],[c[0]+nx*w1,c[1]+nz*w1],[b[0]+w0*.6,b[1]],[a[0]+w0,a[1]]].map(q=>new T.Vector2(q[0],-sg*-1*q[1])));
+ const g=new T.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:false});const o=mesh(g,mt,pkg,0,.1,0);o.rotation.x=Math.PI/2;
+ const Z=q=>sg<0?q:-q;const wire=tube([[dx,.01,Z(dz)],[dx+(ix-dx)*.12,.55,Z(dz+(iz-dz)*.12)],[dx+(ix-dx)*.5,.72,Z(dz+(iz-dz)*.5)],[ix,.12,Z(iz-.15)]],.016,hot?hotWire:M.au,pkg,28);
+ const ball=mesh(new T.SphereGeometry(.05,18,12),hot?hotWire:M.au,pkg,dx,.02,Z(dz));ball.scale.y=.6;const pd=mesh(new T.BoxGeometry(.1,.0015,.1),hot?hotLead:M.al,pkg,dx,.0042,Z(dz))}
+box(pkg,M.cu,0,-.41,0,5,.2,4.8);box(pkg,M.ag,0,-.3,0,3.2,.03,3.0);
+
+/* ---------- the layout: one list of shapes that every zoom level is drawn from ----------
+   Positions are millimetres from the die centre. Layers: 0 n-well, 1 n-type, 2 p-type, 3 polysilicon, 4 metal 1, 5 metal 2. */
+const DX=1.5,DZ=1.4,LX=[[],[],[],[],[],[]],put=(l,x0,x1,z0,z1)=>LX[l].push(x0,x1,z0,z1),um=.001;
+const SA=[-C.x,-C.z,.05],SB=[-.035,-.4,.07]; // the two places modelled in full 3D: RB0's driver, and the instruction bus
+const BITS='01010000000110',busZ=i=>SB[1]+(i-6.5)*.0024,busEnd=i=>-.012+(i%5)*.0085;
+// pin driver: fingers every 3 micrometres, drains and sources alternating. Local units are micrometres.
+const IO=[];{const a=(l,x0,x1,z0,z1)=>IO.push([l,x0,x1,z0,z1]);a(0,-3.1,43,-25,25);
+ for(let k=0;k<14;k++){const x=-5.5-3*k;a(1,x-1,x+1,-24,24);if(k)a(4,x-.6,x+.6,-23,23);if(k<13)a(3,x-2,x-1,-24.6,25)}
+ for(let k=0;k<15;k++){const x=-1.5+3*k;a(2,x-1,x+1,-24,24);if(k)a(4,x-.6,x+.6,-23,23);if(k<14)a(3,x+1,x+2,-24.6,25)}
+ a(4,-6.1,-.9,-23,23);a(3,-43.5,39.5,25,26.4);a(5,-46,-7.6,-12,-4);a(5,.6,42,-12,-4);a(5,-46,42,-23,-15);a(5,-4.8,-2.2,-101,0)}
+for(const sd of[-1,1])for(let i=0;i<20;i++){let[x,z]=padAt((i+.5)/20);if(sd>0)z=-z;const side=Math.abs(x)>1.39,f=Math.sign(side?x:z);put(5,x-.05,x+.05,z-.05,z+.05);
+ for(const[l,a,b,c,d]of IO){if(side){const q=[x-f*.15+f*-c*um,x-f*.15+f*-d*um];put(l,Math.min(...q),Math.max(...q),z+a*um,z+b*um)}else{const q=[z-f*.15-f*c*um,z-f*.15-f*d*um];put(l,x+a*um,x+b*um,Math.min(...q),Math.max(...q))}}}
+// memory arrays with the real number of bits: one crossing of a row and a column is one bit
+const mem=(x,z,w,h,cols,rows)=>{const p=w/cols,q=h/rows;put(1,x,x+w,z,z+h);for(let i=0;i<rows;i++)put(3,x,x+w,z+(i+.3)*q,z+(i+.3)*q+Math.min(.0012,q*.35));for(let i=0;i<cols;i++)put(4,x+(i+.25)*p,x+(i+.25)*p+Math.min(.0012,p*.5),z,z+h)};
+mem(-1.1,-1,.98,1.6,448,256);mem(-1.1,.68,.42,.34,64,32);mem(.62,.42,.5,.58,46,64);
+// logic: rows of standard cells, 12 micrometres tall
+const noM2=(x,z)=>x<.05&&Math.abs(z-SB[1])<.026||x<.05&&Math.abs(z-SB[1]-.05)<.021;
+const logic=(x,z,w,h,m2=1)=>{const R=.012;for(let r=0;r<Math.floor(h/R);r++){const y=z+r*R;put(0,x,x+w,y,y+.006);put(4,x,x+w,y,y+.0014);put(4,x,x+w,y+.0106,y+.012);let c=x+.001;while(c<x+w-.006){const n=1+Math.floor(rnd()*3),cw=n*.0026+.002;put(2,c,c+cw,y+.002,y+.005);put(1,c,c+cw,y+.0073,y+.0098);for(let k=0;k<n;k++){const g=c+.0018+k*.0026;put(3,g,g+.0008,y+.0014,y+.0106)}
+   if(rnd()<.8)put(4,c+.0001,c+.0011,y+(rnd()<.5?0:.0022),y+.0048+rnd()*.0045);const e=c+cw;if(rnd()<.7)put(4,e-.0012,e-.0002,y+.0025+rnd()*.002,y+(rnd()<.5?.012:.0092));c+=cw+.0012}}
+ if(m2)for(let i=0;i<w*h*4200;i++){const a=x+Math.floor(rnd()*w/.0024)*.0024,l=.012+rnd()*.09,b=z+rnd()*Math.max(.001,h-l),l2=Math.min(l,h);let ok=1;for(let t=0;t<=l2;t+=.008)if(noM2(a,b+t)){ok=0;break}if(ok&&!noM2(a,b+l2))put(5,a,a+.0012,b,b+l2)}};
+logic(-.12,-1,.035,1.6,0);logic(-.02,-1,1.14,1.36);logic(-.02,.42,.58,.58);logic(-.62,.68,.52,.34);
+for(let i=0;i<14;i++)put(5,-.12,busEnd(i)+.0006,busZ(i)-.0006,busZ(i)+.0006);
+for(let i=0;i<13;i++){const z=SB[1]+.05+(i-6)*.0024;put(5,-.12,-.01+((i*3)%5)*.0085,z-.0006,z+.0006)}
+// PORTB latch, and the real control wire from it along the edge to RB0's gates
+const LAT=[.1,-.975];put(5,-.6756,LAT[0]+.0006,-1.0206,-1.0194);put(5,LAT[0]-.0006,LAT[0]+.0006,-1.0206,LAT[1]);put(4,-.6756,-.6744,-1.126,-1.0194);
+[[-1.17,1.17,-1.07,-1.04],[-1.17,1.17,1.05,1.08],[-1.17,-1.14,-1.07,1.08],[1.14,1.17,-1.07,1.08]].forEach(a=>put(5,...a));
+const PC=['#46507e','#355bc4','#a8403c','#b9662f','#969ca3','#c3c8cd'];
+const paint=(cx,cz,hx,hz,px)=>{const t=canvas(px,Math.round(px*hz/hx),(g,w,h)=>{const k=w/(2*hx);g.fillStyle='#4a4d5e';g.fillRect(0,0,w,h);LX.forEach((L,l)=>{g.fillStyle=PC[l];const f=k*.0008;for(let i=0;i<L.length;i+=4){const a=(L[i]-cx+hx)*k,b=(L[i+1]-cx+hx)*k,c=(L[i+2]-cz+hz)*k,d=(L[i+3]-cz+hz)*k;if(b<0||a>w||d<0||c>h)continue;if(l>2&&f>5){g.fillStyle='#0005';g.fillRect(a+f,c+f*.6,b-a,d-c);g.fillStyle=PC[l]}g.fillRect(a,c,b-a,d-c)}})});t.anisotropy=16;return t};
+const shapeWithHole=(x0,x1,z0,z1,hs)=>{const s=new T.Shape([[x0,-z1],[x1,-z1],[x1,-z0],[x0,-z0]].map(a=>new T.Vector2(...a)));for(const h of hs)s.holes.push(new T.Path([[h[0],-h[3]],[h[0],-h[2]],[h[1],-h[2]],[h[1],-h[3]]].map(a=>new T.Vector2(...a))));return s};
+const sq=([x,z,h])=>[x-h,x+h,z-h,z+h];
+const slab=(shape,d,m,p,y)=>{const o=mesh(new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false}),m,p,0,y-d,0);o.rotation.x=-Math.PI/2;return o};
+slab(shapeWithHole(-DX,DX,-DZ,DZ,[sq(SA)]),.285,M.si,pkg,0);
+const TOP=.0035,sheet=(cx,cz,hx,hz,px,hs,y,o={})=>{const g=new T.ShapeGeometry(shapeWithHole(cx-hx,cx+hx,cz-hz,cz+hz,hs)),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)-cx+hx)/(2*hx),(p.getY(i)+cz+hz)/(2*hz));const m=new T.MeshPhysicalMaterial({map:paint(cx,cz,hx,hz,px),metalness:.4,roughness:.38,iridescence:.35,iridescenceIOR:1.5,iridescenceThicknessRange:[250,480],...o});const q=mesh(g,m,pkg,0,y,0);q.rotation.x=-Math.PI/2;q.castShadow=false;return q};
+const near=[SA,SB].map(([x,z])=>[x,z,.24]);const edge=near.map(n=>{const a=sq(n);a[2]=Math.max(a[2],-DZ+.002);return a});
+sheet(0,0,DX,DZ,4096,edge,TOP);
+near.forEach((n,i)=>{const e=edge[i];sheet((e[0]+e[1])/2,(e[2]+e[3])/2,(e[1]-e[0])/2,(e[3]-e[2])/2,2048,[sq([SA,SB][i])],TOP)});
+const lids=[SA,SB].map(([x,z,h])=>sheet(x,z,h,h,2048,[],TOP+.0003,{transparent:true}));
+const inst=(g,m,p,list)=>{const o=new T.InstancedMesh(g,m,list.length),q=new T.Object3D();list.forEach((l,i)=>{q.position.set(l[0],l[1],l[2]);q.scale.set(l[3],l[4],l[5]);q.updateMatrix();o.setMatrixAt(i,q.matrix)});o.frustumCulled=false;o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const unit=new T.BoxGeometry(1,1,1),col=c=>new T.Color(c);
+
+/* ---------- route lines: follow the real wires, widened only as far as needed to see them ---------- */
+const uW={value:.01},uD={value:1},ribs=[];
+const ribbon=(pts,c,p,y,real,op=1)=>{const P=[],N=[],L=[],I=[];let len=0;pts.forEach((a,i)=>{const q=pts[i-1],n=pts[i+1],u=q?[a[0]-q[0],a[1]-q[1]]:[n[0]-a[0],n[1]-a[1]],v=n?[n[0]-a[0],n[1]-a[1]]:u,ul=Math.hypot(...u),vl=Math.hypot(...v);if(q)len+=ul;const m=[-u[1]/ul,u[0]/ul],k=[-v[1]/vl,v[0]/vl],d=1+m[0]*k[0]+m[1]*k[1],o=[(m[0]+k[0])/d,(m[1]+k[1])/d];for(const e of[1,-1]){P.push(a[0],y,a[1]);N.push(o[0]*e,0,o[1]*e);L.push(len)}if(i)I.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('nn',new T.Float32BufferAttribute(N,3));g.setAttribute('ll',new T.Float32BufferAttribute(L,1));g.setIndex(I);
+ const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{w:uW,d:uD,t:uT,r:{value:real/2},c:{value:new T.Color(c)}},vertexShader:'attribute vec3 nn;attribute float ll;varying float l;uniform float w,r;void main(){l=ll;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+nn*max(w,r),1.);}',fragmentShader:'varying float l;uniform float d,t;uniform vec3 c;void main(){float s=fract(l/(d*.055)-t*.7);gl_FragColor=vec4(c*(.75+1.1*smoothstep(.55,.95,s)*smoothstep(1.,.97,s)),.95);}'});
+ const o=mesh(g,m,p,0,0,0,false);o.frustumCulled=false;o.renderOrder=4;ribs.push(o);return o};
+const RY=TOP+.0006,GX=-.675,GZ=-1.1246;
+const ribI=ribbon([[-.62,-.4],[.03,-.4],[.03,-.7],[LAT[0],-.7],LAT],'#ffc400',pkg,RY,.0012);
+ribbon([LAT,[LAT[0],-1.02],[GX,-1.02],[GX,GZ]],CY,pkg,RY,.0012);
+ribbon([[GX-.0035,-1.15],[GX-.0035,-1.3]],CY,pkg,RY,.0026);
+
+/* ---------- full 3D patches, local units are micrometres ---------- */
+const MM={p:std('#5d6178',.35,.42),nw:std('#7f96dc',.25,.42),n:std('#2f5fe0',.2,.4),pp:std('#d8433f',.2,.4),poly:std('#e07a3e',.25,.4),ox:std('#a9d3dc',0,.35),glass:new T.MeshPhysicalMaterial({color:'#cfeff5',roughness:.05,metalness:0,transparent:true,opacity:.06,depthWrite:false}),ni:new T.MeshPhysicalMaterial({color:'#7fd19b',roughness:.2,transparent:true,opacity:.3,depthWrite:false})};
+const TR=[-13,8.5,0,17],Zb=-24,LY=[[.004,.008],[.012,.016],[.012,.016],[.33,.5],[1.55,.62],[3.15,.75]],LM=[MM.nw,MM.n,MM.pp,MM.poly,M.al,M.al];
+const cutBy=(a,h)=>{if(!h||a[1]<=h[0]||a[0]>=h[1]||a[3]<=h[2]||a[2]>=h[3])return[a];const o=[];if(a[2]<h[2])o.push([a[0],a[1],a[2],h[2]]);if(a[3]>h[3])o.push([a[0],a[1],h[3],a[3]]);const z0=Math.max(a[2],h[2]),z1=Math.min(a[3],h[3]);if(a[0]<h[0])o.push([a[0],h[0],z0,z1]);if(a[1]>h[1])o.push([h[1],a[1],z0,z1]);return o};
+const patch=(S,grp,hole,skip)=>{const H=S[2]*1e3,plugs=[];LX.forEach((L,l)=>{const out=[];for(let i=0;i<L.length;i+=4){const a=[Math.max(-H,(L[i]-S[0])*1e3),Math.min(H,(L[i+1]-S[0])*1e3),Math.max(-H,(L[i+2]-S[1])*1e3),Math.min(H,(L[i+3]-S[1])*1e3)];if(a[0]>=a[1]-.01||a[2]>=a[3]-.01)continue;
+  for(const b of cutBy(a,hole)){if(skip&&skip(l,b))continue;const w=b[1]-b[0],d=b[3]-b[2];if(w<.02||d<.02)continue;out.push([(b[0]+b[1])/2,LY[l][0]+(l<3?i%7*.0004:0),(b[2]+b[3])/2,w,LY[l][1],d]);if(!hole&&l==4&&w<1.3){plugs.push([(b[0]+b[1])/2,.62,b[2]+.5,.8,1.24,.8]);plugs.push([(b[0]+b[1])/2,.62,b[3]-.5,.8,1.24,.8])}}}
+  if(out.length)inst(unit,LM[l],grp,out)});return plugs};
+const plugG=new T.CylinderGeometry(.27,.24,1,14);
+// instruction bus
+const busG=new T.Group();busG.scale.setScalar(MU);busG.position.set(SB[0],0,SB[1]);mm.add(busG);const busM=[],busF=[];
+{const pl=patch(SB,busG);const H=SB[2]*1e3;box(busG,M.si,0,-.5,0,2*H,1,2*H);for(let i=0;i<14;i++)pl.push([(busEnd(i)-SB[0])*1e3,2.3,(i-6.5)*2.4,.9,.95,.9]);inst(plugG,M.w,busG,pl);
+ [...BITS].forEach((b,i)=>{const z=(i-6.5)*2.4,x0=(-.12-SB[0])*1e3,x1=(busEnd(i)-SB[0])*1e3+.6;
+  if(b=='1'){const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:uT,o:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float t,o;void main(){float w=fract(u.x*1.5-t*.45);float p=smoothstep(.0,.6,w)*smoothstep(1.,.85,w);gl_FragColor=vec4(vec3(1.,.72,.06)*(.75+p*2.),o);}'});const o=mesh(new T.PlaneGeometry(x1-x0,1.24),m,busG,(x0+x1)/2,3.95,z,false);o.rotation.x=-Math.PI/2;o.renderOrder=4;busM.push(m)}
+  const dm=new T.MeshBasicMaterial({transparent:true,toneMapped:false,map:canvas(64,64,g=>{g.fillStyle=b=='1'?'#ffe600':'#131312';g.fillRect(0,0,64,64);g.fillStyle=b=='1'?'#111':'#d8d8d2';g.font='700 56px "JetBrains Mono",monospace';g.textAlign='center';g.fillText(b,32,52)})});busF.push(dm);for(const x of[-22,8]){const o=mesh(new T.PlaneGeometry(2.1,2.1),dm,busG,x,4,z,false);o.rotation.x=-Math.PI/2;o.renderOrder=5}})}
+// pin driver, with a trench cut in front of the two transistors nearest the middle
+const mic=new T.Group();mic.scale.setScalar(MU);scene.add(mic);
+const inWin=x=>x>TR[0]-.01&&x<TR[1]+.01;
+patch(SA,mic,TR,(l,b)=>l==3&&inWin(b[0])&&inWin(b[1])&&b[3]<.1);
+{const s=shapeWithHole(-50,50,-50,50,[TR]);slab(s,8,M.si,mic,0);box(mic,M.si,-2.25,-7.4,8.5,22,.4,18)}
+const ext=(pts,m,front,y)=>{const s=new T.Shape(pts.map(a=>new T.Vector2(...a)));return mesh(new T.ExtrudeGeometry(s,{depth:front-Zb,bevelEnabled:false}),m,mic,0,y,Zb)};
+const well=(a,b,d,r=.35)=>[[a,.0],[a,-d+r],[a+r*.35,-d+r*.35],[a+r,-d],[b-r,-d],[b-r*.35,-d+r*.35],[b,-d+r],[b,.0]];
+ext([[-3.1,0],[-3.1,-2.2],[-2.85,-2.65],[-2.4,-2.9],[8.49,-2.9],[8.49,0]],MM.nw,.01,.002);
+[-11.5,-8.5,-5.5].forEach(x=>ext(well(x-1,x+1,.75),MM.n,.02,.006));[-1.5,1.5,4.5,7.5].forEach(x=>ext(well(x-1,x+(x>7?.99:1),.75),MM.pp,.02,.006));
+ext([[-4.1,.01],[-4.1,-1.3],[-3.5,-1.3],[-3.5,.01]],MM.ox,.03,0);
+// gate stack: true thickness when you're close, thickened just enough to see from further out
+const GN=[-10,-7],GP=[0,3,6],chM=[0,1].map(()=>new T.MeshStandardMaterial({color:'#000',emissive:'#ffd21a',emissiveIntensity:2.2,transparent:true,opacity:0})),chans=[],oxs=[],gates=[],gateM=MM.poly.clone();gateM.emissive.set('#ff6a10');
+[[GN,0],[GP,1]].forEach(([xs,k])=>xs.forEach(x=>{chans.push(box(mic,chM[k],x,0,Zb/2+.022,1.02,1,-Zb));oxs.push(box(mic,MM.ox,x,0,Zb/2,1,1,-Zb));gates.push(box(mic,gateM,x,.3,Zb/2,1,.5,-Zb))}));
+const stack=d=>{const t=Math.max(.015,.075*d/.0215),c=Math.max(.008,.1*d/.0215);oxs.forEach(o=>{o.scale.y=t;o.position.y=t/2});gates.forEach(o=>o.position.y=t+.25);chans.forEach(o=>{o.scale.y=c;o.position.y=-c/2+.001})};
+{const pl=[],line=x=>{for(let z=-22.4;z<23;z+=1.6)if(!(inWin(x)&&z>.05&&z<17.2))pl.push([x,.62,z,1,1.24,1])};for(let k=0;k<14;k++)line(-5.5-3*k);for(let k=0;k<15;k++)line(-1.5+3*k);
+ const via=(x,z)=>pl.push([x,2.32,z,1.1,.95,1.1]);for(let k=0;k<14;k++)for(const z of k%2?[-10,-6]:[-21,-17])via(-5.5-3*k,z);for(let k=0;k<15;k++)for(const z of k%2?[-10,-6]:[-21,-17])via(-1.5+3*k,z);for(let i=0;i<7;i++)via(-3.5,-i*1.9);inst(plugG,M.w,mic,pl)}
+const gl=box(mic,MM.glass,0,2,-25,100,4,49.8),ni=box(mic,MM.ni,0,4.15,-25,100,.3,50);gl.castShadow=gl.receiveShadow=ni.castShadow=false;gl.renderOrder=2;ni.renderOrder=3;
+const path=new T.CurvePath();{const p=[[1.5,1.6],[1.5,-.1],[.5,-.05],[-.5,-.05],[-1.5,-.1],[-1.5,1.6],[-3.5,1.6],[-3.5,3.62]].map(a=>new T.Vector3(a[0],a[1],.42));p.push(new T.Vector3(-3.5,3.62,-46));for(let i=1;i<p.length;i++)path.add(new T.LineCurve3(p[i-1],p[i]))}
+const carM=new T.MeshBasicMaterial({color:'#4fe0ff',transparent:true}),NC=130,car=new T.InstancedMesh(new T.SphereGeometry(.085,12,8),carM,NC);car.frustumCulled=false;mic.add(car);
+
+/* ---------- atoms, local units are nanometres ---------- */
+const FZ=5e-5;
+const faceM=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{o:{value:0},on:{value:0},t:uT},vertexShader:'varying vec2 u;void main(){u=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float o,on,t;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.2)))*43758.5);}
+vec3 atom(vec2 q,vec2 g,float R,vec3 a,vec3 bg){float rw=floor(q.y/g.y+.5);float x=q.x/g.x+.5*mod(rw,2.);vec2 f=vec2((x-floor(x+.5))*g.x,q.y-rw*g.y);float r=length(f)/R;return mix(bg,a*(1.15-.75*r),smoothstep(1.,.82,r));}
+void main(){float fw=max(fwidth(u.x),fwidth(u.y)),k=smoothstep(.11,.03,fw);vec3 c,dk=vec3(.012,.013,.02),si=vec3(.42,.46,.6);
+if(u.y<=.07){bool pp=abs(u.x)>500.;vec3 far=pp?vec3(.36,.035,.03):vec3(.09,.13,.33);c=mix(far,atom(u,vec2(.2715,.13575),.078,si,mix(dk,far,.25)),k);if(!pp)c+=vec3(1.,.62,.06)*on*exp(u.y/5.)*(.55+.12*sin(u.x*.09+t*9.));}
+else if(u.y<15.){vec2 q=u/.3,i=floor(q);vec2 f=(fract(q)-.5)*.3-(vec2(h(i),h(i+7.))-.5)*.1;float r=length(f)/.07;bool o2=h(i+3.)>.34;vec3 a=(o2?vec3(.62,.12,.1):si)*(1.15-.75*r);c=mix(vec3(.26,.42,.47),mix(dk,a,smoothstep(1.,.82,r)),k);}
+else{vec2 cell=floor(u/vec2(38.,30.)+vec2(.3*sin(u.y*.11),.3*sin(u.x*.13)));float an=h(cell)*3.14;mat2 m=mat2(cos(an),sin(an),-sin(an),cos(an));vec3 far=vec3(.5,.16,.045)*(.85+.3*h(cell+2.));c=mix(far,atom(m*u,vec2(.2715,.13575),.078,si,mix(dk,far,.3)),k);}
+gl_FragColor=vec4(c,o);}`});
+const face=mesh(new T.PlaneGeometry(4000,4000),faceM,scene,0,0,FZ-2.3*NM,false);face.scale.setScalar(NM);face.renderOrder=5;face.frustumCulled=false;
+const at=new T.Group();at.scale.setScalar(NM);at.position.z=FZ;scene.add(at);const holes=[];
+{const a=.543,B=[[0,0,0],[.5,.5,0],[.5,0,.5],[0,.5,.5]],S=[],bonds=[],nx=11,ny=5,nz=8,has=(x,y,z)=>x<nx*a/2+.01&&x>-nx*a/2-.01&&y<.01&&y>-ny*a-.01&&z<nz*a/2+.01&&z>-nz*a/2-.01;
+ const cy=new T.CylinderGeometry(1,1,1,5,1,true),q=new T.Object3D(),up=new T.Vector3(0,1,0);
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(const b of B){const p=[(i+b[0]-nx/2)*a,(j+b[1]-ny)*a,(k+b[2]-nz/2)*a];S.push(p);const n=p.map(v=>v+a/4);if(has(...n))S.push(n);else continue;[[-1,-1,-1],[1,1,-1],[1,-1,1],[-1,1,1]].forEach(d=>{const e=n.map((v,m)=>v+d[m]*a/4);if(has(...e))bonds.push([n,e])})}
+ let P=0,bd=9;S.forEach((p,i)=>{const d=Math.hypot(p[0]-1.4,p[1]+1.7,p[2]-2.2);if(d<bd){bd=d;P=i}});at.userData.P=S[P];
+ inst(new T.SphereGeometry(1,12,8),std('#aeb6cc',.35,.28),at,S.filter((_,i)=>i!=P).map(p=>[...p,.078,.078,.078]));mesh(new T.SphereGeometry(.1,28,18),new T.MeshStandardMaterial({color:'#ff8a1f',roughness:.3,emissive:'#ff6a00',emissiveIntensity:.35}),at,...S[P]);
+ const bm=new T.InstancedMesh(cy,std('#6d7488',.5,.4),bonds.length);bonds.forEach(([x,y],i)=>{const v=new T.Vector3(...x),w=new T.Vector3(...y),d=w.clone().sub(v),l=d.length();q.position.copy(v.add(w).multiplyScalar(.5));q.quaternion.setFromUnitVectors(up,d.normalize());q.scale.set(.021,l,.021);q.updateMatrix();bm.setMatrixAt(i,q.matrix)});bm.frustumCulled=false;bm.castShadow=bm.receiveShadow=true;at.add(bm);
+ const O=[],Q=[];for(let x=-2.95;x<2.95;x+=.3)for(let y=.24;y<1.3;y+=.3)for(let z=-2.1;z<2.15;z+=.3){const j=()=>(rnd()-.5)*.13,p=[x+j(),y+j(),z+j()];(rnd()<.34?Q:O).push(p)}
+ inst(new T.SphereGeometry(1,10,7),std('#d9534a',.05,.35),at,O.map(p=>[...p,.062,.062,.062]));inst(new T.SphereGeometry(1,10,7),std('#aeb6cc',.35,.3),at,Q.map(p=>[...p,.075,.075,.075]));
+ const hm=glow('#ffd21a',3);for(let i=0;i<15;i++){const o=mesh(new T.SphereGeometry(.1,16,12),hm,at,0,0,0,false);holes.push([o,rnd(),-.12-rnd()*.75,1.5+rnd()*.75,.75+rnd()*.5])}}
+
+/* ---------- stops ---------- */
+const W=(x,y,z)=>new T.Vector3(x+C.x,y,z+C.z),U=(x,y,z=0)=>new T.Vector3(x*MU,y*MU,z*MU),N=(x,y,z=0)=>new T.Vector3(x*NM,y*NM,z*NM+FZ);
+const why={cu:'Copper alloy carries current and heat well, and bends without cracking.',au:'Gold doesn’t corrode, so a wire about as fine as a hair keeps a good joint for years.',ep:'Epoxy resin filled with silica powder. It insulates, blocks light, and barely swells when hot, so the wires don’t snap.',al:'Aluminium sticks to glass and is easy to etch into fine tracks.',w:'Tungsten fills deep, narrow holes evenly, so it makes the vertical connections.',po:'Polysilicon conducts, and survives the hot manufacturing steps that come after it.',ox:'Silicon dioxide, an excellent insulator grown on the silicon itself. The gate’s voltage acts through it, but no current crosses. It is about 15 nm thick. From here it is drawn thicker so you can see it, and it settles to true thickness as you fly in.',gl:'More silicon dioxide keeps the wires apart. It is drawn almost clear here.',ni:'Silicon nitride seals the chip against water and salts.'};
+const CH=[
+{n:'Circuit',t:W(-4,-1,-5),d:112,az:22,el:36,ti:'Which part of the chip lights this LED?',tx:'The LED connects through a resistor to leg 33 of the chip, called RB0. That leg is at 0 V, so the LED is dark. The blue line is RB0’s route. We’ll follow it inwards to find what switches it.',on:0,L:[['PIC16F877A',W(2,1.9,0),30,-80,'The chip from your EE302 labs. This circuit is an example: on your lab board RB0 is a push button and the green LED is on RC0.'],['LED',W(LED[0],6,LED[1]),-50,-60,'Its crystal is aluminium gallium indium phosphide, a common choice for red. Electrons drop into holes and release red light.'],['330 Ω resistor',W(-11.7,.4,-16),40,-95,'A thin carbon film on a ceramic rod. It limits the LED to about 9 mA.'],['4 MHz crystal',W(18.5,2,-19),40,-50,'A slice of quartz that vibrates 4 million times a second. Four beats make one instruction, so the line takes 1 µs.']]},
+{n:'Chip',t:W(1,0,-2),d:72,az:-12,el:66,ti:'Forty legs, and RB0 is number 33',tx:'Each leg is one separate connection to the outside. Leg 33, in blue on the far edge, does nothing but carry RB0. The black block just holds the legs and protects what’s inside.',on:0,L:[['Leg 33, RB0',W(-6.35,-.5,-7.6),-30,-90,'Copper alloy plated with tin, so solder sticks to it.'],['Epoxy body',W(9,1.9,1),50,-70,why.ep]]},
+{n:'Gold wires',t:W(-.4,0,-.2),d:23,az:16,el:46,ti:'From the leg to the silicon',tx:'With the black epoxy gone, you can see leg 33 carry on inside as a flat copper strip. It stops just short of the silicon, and one gold wire makes the last jump. Every leg has its own strip and wire.',on:0,L:[['Silicon die',W(.4,0,.3),110,40,'About 3 mm across and 0.3 mm thick, sized from a typical 40-pin chip’s weight.'],['Gold bond wire',W(-1.2,.7,-2.3),-70,-90,why.au],['Copper leg for RB0',W(-3,.1,-4.3),-120,-20,why.cu],['Copper pad',W(2.2,-.3,2.2),70,60,'The die is glued here with silver-filled epoxy, which carries its heat away.']]},
+{n:'Silicon',t:W(0,0,.05),d:6.1,az:-14,el:58,ti:'Each gold wire lands on its own pad',tx:'The pads round the edge are the only way in or out. The big blocks never touch the gold wires. They reach a pin through its driver, beside each pad. Yellow is the instruction, blue is RB0’s signal.',on:0,L:[['1 Flash memory',W(-.62,.004,-.4),-90,30,'Holds your program: 8192 words of 14 bits, drawn as 448 columns by 256 rows with one bit at each crossing. The instruction starts here.'],['2 CPU',W(.07,.004,-.6),130,60,'Reads the instruction and works out that bit 0 of PORTB must become 1.'],['3 PORTB latch',W(.1,.004,-.975),110,-70,'Stores the 1. It keeps holding it after the CPU has moved on. Its position here is illustrative.'],['4 RB0 driver',W(-.675,.004,-1.13),-130,30,'Two banks of transistors that connect the pad to 5 V or 0 V, as the latch tells them.'],['5 RB0 pad',W(-.675,.006,-1.3),-60,-80,'A square of aluminium. The gold wire is welded here and leads out to leg 33.'],['RAM',W(.86,.004,.7),60,50,'368 bytes for your variables, 2944 crossings. Not used by this instruction.']]},
+{n:'14 wires',t:W(SB[0]+.002,.002,SB[1]+.008),d:.094,az:16,el:48,ti:'Machine code is voltages on 14 wires',tx:'This is the yellow line from the last view, close up. It’s really 14 thin wires from Flash, on the left, to the CPU, on the right. Lit wires are at 5 V and mean 1. The others are at 0 V and mean 0.',on:0,L:[['0101 set a bit',W(-.045,.004,busZ(1.5)),-60,-110,'The first four bits pick the operation. The decoder’s gates match only this pattern.'],['000 bit 0',W(-.036,.004,busZ(5)),40,-140,'Three bits choose which of the eight bits to change.'],['0000110 PORTB',W(-.03,.004,busZ(10)),60,70,'Seven bits give the register’s address. PORTB is address 6.'],['Instruction register',W(.012,.003,busZ(3)),60,-90,'The wires drop down here into 14 one-bit stores, which hold the instruction while it runs.'],['13 address wires',W(-.045,.004,SB[1]+.05),20,50,'They carry the program counter’s address back to Flash to ask for the next word.']]},
+{n:'Pin driver',t:U(-3,1,-2),d:.105,az:30,el:38,hop:2.4,ti:'The output driver for pin RB0',tx:'We’ve moved to the edge of the chip, next to RB0’s pad. The latch’s signal arrives at the front and controls all these strips. Their output leaves at the back on the wide blue track, to the pad, gold wire and leg 33. A trench is cut so you can see inside.',on:0,L:[['NMOS strips, to 0 V',U(-30,2,8),-60,-90,'Fourteen source and drain strips with gates between them, all working as one large transistor.'],['PMOS strips, to 5 V',U(26,2,8),60,-60,'Built the same way in an n-type well. Together the strips can carry up to 25 mA.'],['The two we’ll look at',U(-3.5,1,0),40,120,'One NMOS strip and one PMOS strip, next to each other where the two banks meet.'],['Track to the RB0 pad',U(-3.5,3.5,-40),50,-60,'Runs to the gold wire and out to pin 33.']]},
+{n:'Transistors',t:U(-3.3,.9,0),d:.0215,az:9,el:13,ti:'The switch flips',tx:'',on:1,L:[['Polysilicon gate',U(0,.45,.05),70,-120,why.po],['Gate oxide',U(.3,.045,.05),130,-62,why.ox],['Tungsten',U(1.5,.8,.2),125,-105,why.w],['Aluminium, to the pin',U(-3.8,1.6,.2),-20,-125,why.al],['p-type, 5 V side',U(1.9,-.4,.05),90,40,'Silicon with added boron, which leaves positive “holes” that carry current.'],['n-type, 0 V side',U(-8.9,-.4,.05),-60,50,'Silicon with added phosphorus or arsenic, which adds free electrons.'],['PMOS',U(0,-1.5,.05),0,55,'Turns on when its gate is at 0 V. It connects the pin to 5 V.'],['NMOS',U(-7,-1.2,.05),0,65,'Turns on when its gate is at 5 V. It connects the pin to 0 V.'],['Glass',U(-9.8,2.8,0),-40,-40,why.gl],['Nitride cap',U(4.6,4.2,0),70,-50,why.ni]]},
+{n:'Atoms',t:N(0,-.45,1.2),d:1.12e-5,az:22,el:12,ti:'The channel, atom by atom',tx:'',on:1,L:[['Silicon crystal',N(-1.6,-2,2.17),-60,70,'Every atom bonds to four neighbours, 0.24 nm apart.'],['Gate oxide',N(1.5,.9,2.1),80,-60,'Glass has no repeating pattern. Red is oxygen, grey is silicon. It carries on up to the gate, 15 nm above.'],['Phosphorus',null,-110,70,'Roughly one atom in a million is swapped for phosphorus to make n-type silicon. Drawn here so you can see one.'],['Holes',N(-.6,-.3,2.1),-80,-80,'A hole is a missing electron. Neighbouring electrons keep filling it, so the gap moves along and carries current. Far fewer than shown.']]},
+{n:'LED on',t:W(LED[0]+3,2.5,LED[1]+1),d:47,az:17,el:22,ti:'',tx:'',on:1,L:[['LED',W(LED[0],6,LED[1]),-60,-70,'About 9 mA flows through it.'],['RB0',W(-6.35,-.5,-7.6),70,-50,'Current leaves the chip here, through the gold wire and the copper leg.']]}];
+CH[7].L[2][1]=N(...at.userData.P);
+
+/* ---------- state ---------- */
+const st={p:0,goal:0,az:0,el:0,vaz:0,vel:0,on:0,v:0,user:null,cur:-1,fly:null,play:0,pick:null};
+const smooth5=t=>t*t*t*(t*(t*6-15)+10);
+const DUR=[0,2.6,3,2.8,2.8,3,2.6,4.2,8];
+function go(i,auto){i=clamp(i,0,CH.length-1);if(!auto)stop();st.goal=i;const a=st.p;const lo=Math.min(a,i),hi=Math.max(a,i);let s=0;for(let k=1;k<CH.length;k++)s+=DUR[k]*clamp(Math.min(hi,k)-Math.max(lo,k-1));if(s>8.5)s=8.5;st.fly=calm||a==i?null:{a,b:i,t:0,s:Math.max(1.2,s)};if(calm)st.p=i;st.az0=st.az;st.el0=st.el;if(!st.fly){st.az=st.el=0}}
+function stop(){st.play=0;$('play').textContent='Play all'}
+function pose(p){const i=Math.min(CH.length-2,Math.floor(p)),f=p-i,a=CH[i],b=CH[i+1],e=f,d=Math.exp(Math.log(a.d)+(Math.log(b.d)-Math.log(a.d))*e+(b.hop||0)*Math.sin(Math.PI*f)**2),k=!b.hop&&Math.abs(b.d-a.d)/Math.max(a.d,b.d)>.05?(d-b.d)/(a.d-b.d):1-e;return{d,t:b.t.clone().lerp(a.t,k),az:a.az+(b.az-a.az)*e,el:a.el+(b.el-a.el)*e}}
+const RT=['Flash','CPU','Latch','Driver','Pad','Gold wire','Leg 33','Resistor','LED'],RI=[[6,7,8],[6],[4,5,6],[0,1,2,3,4,5],[0,1],[3],[3],[3],[6,7,8]];
+const code=on=>on===0?['PORTB &= ~0x01;','BCF PORTB, 0','0100 000 0000110']:['PORTB |= 0x01;','BSF PORTB, 0','0101 000 0000110'];
+const lab=$('labs').querySelector('div'),svg=$('labs').querySelector('svg');let labs=[];
+function ui(){const i=Math.round(clamp(st.p,0,CH.length-1)),c=CH[i],on=st.on;let ti=c.ti,tx=c.tx;
+ if(i==6){ti=on?'0 V on the gates turns the PMOS on':'5 V on the gates turns the NMOS on';tx=on?'A conducting channel forms under the right-hand gate and joins the pin to 5 V. Follow the blue dots: from the 5 V supply, through the channel, up to the metal, and away towards the pad.':'The right-hand channel disappears and the left-hand one forms, joining the pin to 0 V. The LED has no voltage to light it.'}
+ if(i==7){tx=on?'The gate’s 0 V pulls holes up against the glass. They drift from the 5 V side to the pin side, and that is the current that lights the LED.':'With 5 V on the gate the holes are gone, so nothing can carry current here.'}
+ if(i==8){ti=on?'Pin at 5 V, LED on':'Pin at 0 V, LED off';tx=on?'The current left the transistors, crossed the pad and gold wire, came out of leg 33 and reached the LED. The CPU ran that one instruction in a microsecond.':'Clearing the bit is the same instruction with one bit changed: 0100 instead of 0101.'}
+ $('route').innerHTML=RT.map((n,k)=>`<span class="${RI[i].includes(k)?(k<2?'on in':'on'):''}">${n}</span>`).join('');$('ti').textContent=ti;$('tx').textContent=tx;const lv=i<3?0:i<4?1:i<6?2:-1;
+ $('code').innerHTML=[['C',0],['Assembly',1],['Machine code',2]].map(([n,k])=>`<div class="${k==lv?'on':''}"><span>${n}</span><span class="m">${code(i>5?on:1)[k].replace('&','&amp;')}</span></div>`).join('');
+ $('why').innerHTML='';st.pick=null;$('back').disabled=i==0;$('next').textContent=i==7?'Fly back out':i==8?'Start again':'Next: '+CH[i+1].n.toLowerCase();$('sw').hidden=i<6;$('sw').textContent=on?'Clear the bit':'Set the bit';
+ [...$('rail').children].forEach((b,k)=>b.setAttribute('aria-current',k==i));
+ if(i!=st.cur){st.cur=i;lab.innerHTML='';svg.innerHTML='';labs=c.L.map(l=>{const b=document.createElement('button'),n=document.createElementNS('http://www.w3.org/2000/svg','line');b.textContent=l[0];b.onclick=e=>{e.stopPropagation();stop();const same=st.pick==b;labs.forEach(q=>q.b.setAttribute('aria-pressed',false));st.pick=same?null:b;b.setAttribute('aria-pressed',!same);$('why').innerHTML=same?'':`<b>${l[0]}</b>${l[4]}`};lab.append(b);svg.append(n);return{b,n,a:l[1],dx:l[2],dy:l[3]}})}}
+CH.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.n;b.setAttribute('aria-label',c.n);b.onclick=()=>go(i);$('rail').append(b)});
+$('back').onclick=()=>go(Math.ceil(st.goal)-1);$('next').onclick=()=>go(st.goal>=8?0:Math.floor(st.goal)+1);
+$('sw').onclick=()=>{stop();st.user=st.on=1-st.on;ui()};
+$('play').onclick=()=>{if(st.play){stop();return}st.play=1;st.wait=0;$('play').textContent='Pause';if(st.p>=7.99)go(0,1);else go(Math.min(8,Math.floor(st.p)+1),1)};
+const el=$('stage');let drag=null;
+el.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);stop()});
+el.addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];st.az-=dx*.3;st.el+=dy*.25;st.vaz=-dx*.3;st.vel=dy*.25});
+for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>drag=null);
+addEventListener('wheel',e=>{if(e.target.closest('#card'))return;e.preventDefault();stop();st.fly=null;const d=e.deltaY*(e.deltaMode?16:1);st.goal=clamp(st.goal+clamp(d,-120,120)*.0016,0,8)},{passive:false});
+addEventListener('keydown',e=>{if(e.target.closest('#labs'))return;if(e.key=='ArrowRight'||e.key=='ArrowDown'||e.key=='PageDown')go(Math.min(8,Math.floor(st.goal+.001)+1));else if(e.key=='ArrowLeft'||e.key=='ArrowUp'||e.key=='PageUp')go(Math.ceil(st.goal-.001)-1);else return;e.preventDefault()});
+
+/* ---------- render ---------- */
+let comp,bloom,dpr=Math.min(devicePixelRatio||1,2),wide=true,VW=1,VH=1;
+function size(){VW=innerWidth;VH=innerHeight;if(!VW||!VH)return;wide=VW>820;ren.setPixelRatio(dpr);ren.setSize(VW,VH,false);cam.aspect=VW/VH;cam.fov=wide?34:46;
+ wide?cam.setViewOffset(VW,VH,-VW*.11,VH*.02,VW,VH):cam.setViewOffset(VW,VH,0,VH*.2,VW,VH);
+ if(!comp){comp=new EffectComposer(ren,new T.WebGLRenderTarget(VW*dpr,VH*dpr,{type:T.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new T.Vector2(VW,VH),.3,.45,1.6);comp.addPass(bloom);comp.addPass(new OutputPass())}comp.setPixelRatio(dpr);comp.setSize(VW,VH)}
+addEventListener('resize',size);
+const ldir=new T.Vector3(-.55,1.15,.75).normalize(),rdir=new T.Vector3(.8,.35,-.7).normalize(),bg0=col('#121415'),bg1=col('#1b1e25'),q=new T.Object3D(),v=new T.Vector3();
+function fmt(m){return m>=100?(m/10).toFixed(0)+' cm':m>=10?m.toFixed(0)+' mm':m>=1?m.toFixed(1)+' mm':m>=.1?(m*1e3).toFixed(0)+' µm':m>=.01?(m*1e3).toFixed(0)+' µm':m>=.001?(m*1e3).toFixed(1)+' µm':m>=1e-5?(m*1e6).toFixed(0)+' nm':(m*1e6).toFixed(1)+' nm'}
+let clock=0;
+function frame(dt){clock+=dt;uT.value=clock;
+ if(st.fly){const f=st.fly;f.t=Math.min(1,f.t+dt/f.s);const k=smooth5(f.t);st.p=f.a+(f.b-f.a)*k;if(!drag){st.az=st.az0*(1-k);st.el=st.el0*(1-k)}if(f.t>=1){st.p=f.b;st.fly=null}}
+ else{st.p+=(st.goal-st.p)*(1-Math.exp(-dt*5));if(Math.abs(st.goal-st.p)<1e-4)st.p=st.goal;if(!drag){st.az+=st.vaz;st.el+=st.vel;st.vaz*=Math.exp(-dt*5);st.vel*=Math.exp(-dt*5)}
+  if(st.play){st.wait+=dt;if(st.wait>6.5){st.wait=0;if(st.goal>=8)stop();else go(Math.round(st.goal)+1,1)}}}
+ const want=st.p<5.75?0:st.user??1;if(st.p<5.5)st.user=null;if(want!=st.on){st.on=want;ui()}if(Math.round(st.p)!=st.cur)ui();
+ st.v+=(st.on-st.v)*(1-Math.exp(-dt*(calm?60:4)));
+ const c=pose(st.p),el=clamp(c.el+st.el,2,86);st.el=el-c.el;const drift=calm||drag?0:Math.sin(clock*.22)*2.2,A=(c.az+st.az+drift)*Math.PI/180,E=el*Math.PI/180;
+ const d=c.d*(wide?Math.max(1,1.55/cam.aspect):1.25);cam.position.set(Math.sin(A)*Math.cos(E),Math.sin(E),Math.cos(A)*Math.cos(E)).multiplyScalar(d).add(c.t);cam.near=d*.04;cam.far=d*60+(d>10?900:0);cam.lookAt(c.t);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+ // lights and shadows scale with the view
+ key.target.position.copy(c.t);key.position.copy(c.t).addScaledVector(ldir,d*3);const s=key.shadow.camera,R=d*.75;s.left=s.bottom=-R;s.right=s.top=R;s.near=d*.5;s.far=d*7;s.updateProjectionMatrix();key.shadow.normalBias=d*.0012;key.shadow.bias=-.0004;rim.target.position.copy(c.t);rim.position.copy(c.t).addScaledVector(rdir,d*3);
+ const L=Math.log10(d);uOpen.value=(1-sm(d,25,45))*46;shell.visible=mark.visible=uOpen.value<45;
+ board.visible=d>1.5;pkg.visible=d>8e-5;{const lo=sm(d,.16,.4);lids.forEach(l=>{l.material.opacity=lo;l.visible=lo>.002});mic.visible=lo<.999&&d>1.6e-4&&c.t.distanceTo(scene.position)<.35+d*2;busG.visible=d<3&&d>.03;busG.children.forEach(o=>{if(o.isInstancedMesh||o.material==M.si)o.visible=lo<.999});busF.forEach(m=>{m.opacity=1-sm(d,.25,.6)});const g=1-sm(d,.03,.07);gl.visible=ni.visible=g>.01;MM.glass.opacity=.06*g;MM.ni.opacity=.3*g;stack(d);uW.value=Math.max(.0004,d*.0045)*sm(d,.02,.09);uD.value=d;ribs.forEach(o=>o.visible=d<14&&d>.004);ribI.visible=d<14&&d>.3}at.visible=d<1.2e-4;faceM.uniforms.o.value=1-sm(L,-3.3,-2.85);face.visible=faceM.uniforms.o.value>0;faceM.uniforms.on.value=st.v;
+ busM.forEach(m=>m.uniforms.o.value=1-sm(d,1.6,2.9));
+ const at01=1-sm(L,-4.6,-3.6);scene.background.copy(bg0).lerp(bg1,at01);
+ const on=st.v,gt=1-on;chM[0].opacity=gt;chM[1].opacity=on;gateM.emissiveIntensity=gt*.45;
+ carM.opacity=on*sm(d,.0015,.006);car.visible=carM.opacity>.02&&mic.visible;if(car.visible){for(let i=0;i<NC;i++){path.getPointAt((i/NC+clock*.022)%1,q.position);q.scale.setScalar(1);q.updateMatrix();car.setMatrixAt(i,q.matrix)}car.instanceMatrix.needsUpdate=true}
+ if(at.visible)for(const h of holes){const u=(h[1]+clock*.12*h[4])%1,x=2.9-5.8*u;h[0].position.set(x+Math.sin(clock*7+h[1]*40)*.02,h[2]+Math.sin(u*19+h[1]*9)*.05,h[3]+Math.sin(u*13)*.08);h[0].scale.setScalar(Math.max(.001,on*Math.min(1,Math.min(u,1-u)*12)))}
+ const pulse=.8+.2*Math.sin(clock*5);ledDie.emissiveIntensity=on*14;ledM.emissiveIntensity=on*1.0;ledL.intensity=on*150;fm.opacity=.7+on*.3*pulse;hotWire.emissiveIntensity=.45+on*.45*pulse;
+ $('scale').firstChild.textContent=fmt(2*d*Math.tan(cam.fov*Math.PI/360)*cam.aspect);
+ const near=Math.abs(st.p-st.cur)<.12?1-Math.abs(st.p-st.cur)/.12:0;$('labs').style.opacity=near;$('labs').style.visibility=near>.02?'':'hidden';
+ if(near>.02)place();comp.render(dt)}
+const nx=$('nx');function nextBox(){const n=CH[st.cur+1];let ok=n&&st.cur>0&&st.cur<7&&st.cur!=4;if(ok){v.copy(n.t).project(cam);const x=(v.x+1)/2*VW,y=(1-v.y)/2*VH,h=clamp(n.d*(wide?1:1.25)*Math.tan(cam.fov*Math.PI/360)/(cam.position.distanceTo(n.t)*Math.tan(cam.fov*Math.PI/360))*VH*.5,13,VH*.3),w=h*1.4;ok=x>0&&x<VW&&y>0&&y<VH;nx.style.cssText=`transform:translate(${x-w}px,${y-h}px);width:${2*w}px;height:${2*h}px;visibility:${ok?'visible':'hidden'}`}else nx.style.visibility='hidden'}
+function place(){nextBox();const card=$('card').getBoundingClientRect(),used=[],k=wide?1:.62;for(const l of labs){v.copy(l.a).project(cam);const x=(v.x+1)/2*VW,y=(1-v.y)/2*VH,w=l.w||(l.w=l.b.offsetWidth),h=l.h||(l.h=l.b.offsetHeight);let bx=clamp(x+l.dx*k-w/2,8,VW-w-(wide?142:44)),by=clamp(y+l.dy*k-h/2,8,VH-h-8);
+  if(wide&&bx<card.right+8&&by+h>card.top-8){bx=card.right+12}if(!wide&&by+h>card.top-6)by=card.top-h-6;
+  for(let n=0;n<8;n++){const o=used.find(u=>bx<u[0]+u[2]+4&&bx+w+4>u[0]&&by<u[1]+u[3]+4&&by+h+4>u[1]);if(!o)break;by=l.dy<0?o[1]-h-5:o[1]+o[3]+5}
+  const off=x<0||x>VW||y<0||y>VH||v.z>1;used.push([bx,by,w,h]);l.b.style.transform=`translate(${bx}px,${by}px)`;l.b.style.visibility=l.n.style.visibility=off?'hidden':'';l.n.setAttribute('x1',x);l.n.setAttribute('y1',y);l.n.setAttribute('x2',clamp(x,bx,bx+w));l.n.setAttribute('y2',clamp(y,by,by+h))}}
+scene.traverse(o=>{if(o.material&&'envMapIntensity' in o.material&&!o.material.userData.e){o.material.userData.e=1;o.material.envMapIntensity=o.material.metalness>.5?.62:.32}});
+size();ui();
+window.__chip={st,go,ren,frame};
+let last=0,slow=0,cnt=0;function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(!VW||!VH){size();return}frame(Math.min(.05,raw||.016));
+ // drop resolution if this computer can't keep up
+ if(++cnt>40&&raw<.5){slow=slow*.95+raw*.05;if(slow>.026&&dpr>.8){dpr=Math.max(.8,dpr*.8);slow=.016;cnt=0;size()}}}
+const h=window.claude?.hot;h?.snapshot?.(()=>({p:Math.round(st.goal)}));const boot=d=>{if(d?.p)st.p=st.goal=d.p};h?.ready?h.ready(boot):boot(h?.data);
+document.fonts.ready.then(()=>{if(!new URLSearchParams(location.search).has('test'))requestAnimationFrame(t=>{last=t;loop(t)});$('load').classList.add('gone')});
+</script>
+<script type="module">setTimeout(()=>{if(!window.__chip)document.getElementById('lt').textContent='The 3D view couldn’t start here. It needs WebGL and a connection to load. Try reloading, or open this page in Chrome or Safari on your Mac.'},12000)</script>
+</body></html>

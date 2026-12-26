@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One line of C, down to the silicon</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--soft:light-dark(#5a5a55,#b3b3ab);--plane:light-dark(#e6e6e1,#2b2b29);--box:light-dark(#fff,#1a1a19);--line:light-dark(#8d8d86,#77776f);--hi:light-dark(#ffe600,#a89400);--ad:light-dark(#1f56d8,#7ea2ff);--adt:light-dark(#fff,#0c1530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:52px 24px}
+section:nth-of-type(odd){background:var(--plane)}
+h1{font-weight:500;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-weight:500;font-size:clamp(27px,3.4vw,38px);line-height:1.1;margin:0 0 12px;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px}p{margin:0 0 14px;max-width:68ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:2px;text-decoration-color:var(--ad)}
+code,.m{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;font-size:.93em}code{overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:44px;align-items:center}
+.top{align-items:start}
+.three,.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:32px;margin-top:32px}
+.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+svg{display:block;width:100%;height:auto}svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:14px;fill:var(--ink)}.m,code,svg text{font-variant-ligatures:none}svg .m{font-family:"JetBrains Mono",monospace}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{padding:0;font-size:14px;color:var(--soft);margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+button{font:500 16px "Hanken Grotesk",system-ui,sans-serif;min-width:42px;min-height:44px;padding:0 13px;border:1.5px solid var(--ink);background:var(--box);color:var(--ink);cursor:pointer;border-radius:0}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ad);outline-offset:2px}button:disabled{opacity:.35;cursor:default}
+ul.k{list-style:none;margin:8px 0 0;padding:0}ul.k li{display:flex;gap:12px;padding:3px 8px;margin-left:-8px;color:var(--soft)}ul.k li.on{background:var(--hi);color:var(--ink)}
+.cap{min-height:9.5em}.cap b{display:block;font-size:21px;font-weight:700;line-height:1.25;margin-bottom:6px}
+.nav{display:flex;gap:6px;margin-top:6px}
+.note{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-bottom:1px solid var(--line)}th{font-weight:500;color:var(--soft);font-size:14px}td:first-child{font-weight:700}
+.sw{display:inline-block;width:15px;height:15px;margin-right:9px;vertical-align:-2px;border:1px solid #0006}
+.big{font-size:46px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.bx{fill:var(--box);stroke:var(--ink);stroke-width:1.5}.ln{stroke:var(--ink);stroke-width:2;fill:none}.hl{stroke:var(--hi);stroke-width:11;fill:none;stroke-linejoin:round;stroke-linecap:round}.dim{fill:var(--soft)!important}.lead{stroke:var(--ink);stroke-width:1;fill:none}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr);gap:26px}.cap{min-height:0}.w{padding:40px 16px}}
+@media(max-width:640px){.scroll>svg{width:680px}.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:1px 0}}
+</style><meta name="robots" content="noindex"><link rel="stylesheet" href="../menu.css"></head><body><nav id="study-menu" aria-label="Study sites"><a href="../">Study</a><a href="../practice/">Practice</a><a href="../trainer/">Trainer</a><a href="../optimiser/">Optimiser</a><a href="../chip/" aria-current="page">Chip</a><a href="../chip-3d/">3D chip</a></nav>
+
+<section><div class="w two">
+<div>
+<h1>One line of C, down to the silicon</h1>
+<p>Everything your PIC16F877A does comes down to this: 14 wires go high or low, and a transistor connects a pin to 5&nbsp;V. Follow the colours to see where each piece of the C line ends up.</p>
+<fieldset><legend>Port</legend><div class="seg" data-k="port"></div></fieldset>
+<fieldset><legend>Bit</legend><div class="seg" data-k="bit"></div></fieldset>
+<fieldset><legend>What the line does</legend><div class="seg" data-k="set"></div></fieldset>
+<p class="note">Change any of these and every drawing on the page follows. It assumes the pin is already an output (its TRIS bit is 0).</p>
+</div>
+<svg id="layers" viewBox="0 0 480 462" role="img"></svg>
+</div></section>
+
+<section><div class="w">
+<h2>The machine code is three numbers packed side by side</h2>
+<p>The chip never sees <code>|=</code> or <code id="pn"></code>. It gets 14 bits, and each group answers one question. In hex the whole word is <code id="hx"></code>.</p>
+<div class="three" id="fields"></div>
+<p class="note" style="margin-top:22px">You write the C layer. The XC8 compiler turns it into assembly, and one assembly line is one machine code word, so those two layers are the same thing written differently. The compiler may add a bank-select instruction before this one.</p>
+</div></section>
+
+<section><div class="w two top">
+<div>
+<h2>The 14 bits drive the hardware directly</h2>
+<div class="seg" id="steps" role="group" aria-label="Step" style="margin:18px 0"></div>
+<div class="cap" id="cap" aria-live="polite"></div>
+<div class="nav"><button id="prev">Back</button><button id="next">Next step</button></div>
+</div>
+<div class="scroll" tabindex="0" aria-label="Hardware diagram"><svg id="hw" viewBox="0 0 720 572" role="img"></svg></div>
+</div></section>
+
+<section><div class="w">
+<h2>Every box is made of the same part: transistors</h2>
+<p>A transistor here is a switch opened and closed by a voltage. Wire a few together and you get each block from the diagram above.</p>
+<div class="four" id="blocks"></div>
+</div></section>
+
+<section><div class="w two">
+<div>
+<h2>Two transistors decide the pin</h2>
+<p id="drv"></p>
+<p>The latch's inverted output, Q̄, feeds both gates. A PMOS transistor turns on when its gate is 0, an NMOS when its gate is 1, so one is always on and the other always off.</p>
+<p id="amps"></p>
+<p class="note" id="board"></p>
+</div>
+<svg id="cir" viewBox="0 0 480 420" role="img"></svg>
+</div></section>
+
+<section><div class="w">
+<h2>The same two transistors, cut through the chip</h2>
+<p id="xs"></p>
+<div class="scroll" tabindex="0" aria-label="Chip cross-section"><svg id="cut" viewBox="0 0 720 416" role="img" style="max-width:1000px;margin:auto"></svg></div>
+<p class="note" style="margin-top:14px">Typical layout for a chip of this kind, not to scale. Microchip doesn't publish its exact layers. A real pin driver is many of these side by side, so it can carry up to 25&nbsp;mA.</p>
+<p>Fly through all of this in <a href="../chip-3d/">the 3D version</a>. Branch Education also shows it: <a href="https://www.youtube.com/watch?v=_Pqfjer8-O4">how transistors build into a CPU</a> and <a href="https://www.youtube.com/watch?v=dX9CGRZwD-w">how microchips are made</a>.</p>
+</div></section>
+
+<section><div class="w two">
+<div>
+<h2>The black block is mostly packaging</h2>
+<p class="big">5.5 mg of 6.4 g</p>
+<p>That is how much of a 40-pin chip is silicon: less than a thousandth of its weight. The rest is there to protect it and to connect it to 40 metal legs.</p>
+<p id="pk"></p>
+<p class="note">Weights are from a materials sheet for a 40-pin plastic package. The sheet doesn't name its maker, so treat them as typical rather than exact for your PIC.</p>
+</div>
+<div class="scroll" tabindex="0" aria-label="Package cutaway"><svg id="pkg" viewBox="0 0 720 340" role="img"></svg></div>
+</div></section>
+
+<section><div class="w two">
+<div>
+<h2>Outside the chip, the current becomes light</h2>
+<p>The resistor sets the current. In the LED, electrons drop into holes where two layers of crystal meet, and each drop can release one photon of red light.</p>
+<p>Silicon is poor at giving off light, so the LED's crystal is a different material.</p>
+</div>
+<svg id="led" viewBox="0 0 480 300" role="img"></svg>
+</div></section>
+
+<section><div class="w">
+<h2>Each material is there for one property</h2>
+<p>The first eight are in the order the current meets them on its way from the 5&nbsp;V leg to ground. The rest hold, insulate or control.</p>
+<table class="stack"><thead><tr><th>Material</th><th>Part</th><th>Why this one</th></tr></thead><tbody id="mat"></tbody></table>
+</div></section>
+
+<section><div class="w">
+<h2>Where this turns up in EE302</h2>
+<div class="three">
+<div><h3>Bit masks</h3><p>The C layer. Set with <code>|=</code>, clear with <code>&amp;= ~</code>, and leave the other seven bits alone.</p></div>
+<div><h3>Address decoding</h3><p>Picking one register from its 7-bit address is the same idea as picking one memory chip from the address bus.</p></div>
+<div><h3>Digital I/O</h3><p>Your port notes trace this exact case: write 1, Q̄ becomes 0, PMOS on, NMOS off, pin at VDD.</p></div>
+</div>
+<details style="margin-top:18px"><summary>Try it: what is the machine code for PORTC &amp;= ~0x08; ?</summary>
+<p>0x08 is bit 3, so this clears bit 3 of PORTC: <code>BCF PORTC, 3</code>. Clear bit is <code>0100</code>, bit 3 is <code>011</code>, PORTC is address 7, <code>0000111</code>. Together <code>01 0001 1000 0111</code>, or 0x1187. Set the buttons at the top to check it.</p></details>
+<p class="note" style="margin-top:20px">Sources: PIC16F87XA data sheet (block diagram, port drivers, instruction set, pin list, ratings) and your EE302 port notes; <a href="https://www.mikrocontroller.net/attachment/25601/31029a.pdf">Microchip mid-range manual</a> (what happens in Q1 to Q4); <a href="https://onlinedocs.microchip.com/oxy/GUID-BB433107-FD4E-4D28-BB58-9D4A58955B1A-en-US-9/GUID-CEDF8EDB-A9BE-484E-BD79-B9630BD49CCF.html">XC8 guide</a> (when C becomes BSF); <a href="https://www3.nd.edu/~kogge/courses/cse40462-VLSI-fa18/www/Public/Lectures/CMOS_Process.pdf">Notre Dame CMOS notes</a> (chip layers); <a href="https://dtsheet.com/doc/1304029/material-declaration-sheet-40l-pdip">40-pin package materials sheet</a>.</p>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),st={port:'B',bit:0,set:1,step:0};
+const AD={B:6,C:7,D:8},PIN={B:[33,34,35,36,37,38,39,40],C:[15,16,17,18,23,24,25,26],D:[19,20,21,22,27,28,29,30]};
+const b=(n,w)=>n.toString(2).padStart(w,'0'),hex=(n,w)=>n.toString(16).toUpperCase().padStart(w,'0');
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`,mid='text-anchor="middle"',end='text-anchor="end"';
+const R=(x,y,w,h,o='class="bx"')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${o}/>`;
+const P=(d,c='ln')=>`<path d="${d}" class="${c}"/>`;
+const F=c=>`fill="${c}"`;
+const M={cu:'#c87941',sn:'#cfd3d4',au:'#e0ad1c',al:'#b7bfc7',w:'#767d88',si:'#c6c8d4',nw:'#a4b0d8',np:'#4a68b8',pp:'#c25a5a',ox:'#d9edf0',po:'#d9774b',ni:'#93bd9e',ep:'#29292b',ag:'#9aa0a5',cb:'#4b3a32',ce:'#e7dcc6',ga:'#d8322a'};
+const dark='style="fill:#111"',light='style="fill:#fff"';
+const calc=()=>{const a=AD[st.port],op=st.set?'0101':'0100',m=1<<st.bit,o=st.set?0:m;return{a,op,m,name:'PORT'+st.port,pin:`R${st.port}${st.bit}`,no:PIN[st.port][st.bit],bb:b(st.bit,3),aa:b(a,7),old:o,mask:st.set?m:255-m,res:st.set?m:0,bits:op+b(st.bit,3)+b(a,7)}};
+const cell=i=>i<4?['var(--ink)','fill:var(--bg)']:i<7?['var(--hi)','fill:var(--ink)']:['var(--ad)','fill:var(--adt)'];
+
+function layers(c){
+ const mx=c.set,cs=22,L=[]; // token boxes
+ const tok=(x,y,w,s,k)=>{const f=k=='o'?cell(0):k=='b'?cell(5):cell(9);return R(x,y,w,46,`fill="${f[0]}"`)+T(x+w/2,y+31,s,`${mid} class="m" style="font-size:25px;font-weight:700;${f[1]}"`)};
+ const rib=(x1,w1,y1,x2,w2,y2,f)=>{const m=(y1+y2)/2;return `<path d="M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}H${x2+w2}C${x2+w2} ${m} ${x1+w1} ${m} ${x1+w1} ${y1}Z" fill="${f}" opacity=".3"/>`};
+ const opc=st.set?'|=':'&amp;=',val=(st.set?'':'~')+'0x'+hex(c.m,2);
+ const A=[40,110],O=[162,56],B=[230,st.set?84:98],a2=[142,110],o2=[40,78],b2=[276,40];
+ const m0=30,cw=30,o3=[m0,cw*4],b3=[m0+cw*4,cw*3],a3=[m0+cw*7,cw*7];
+ const y1=34,y2=168,y3=302,h=46;
+ let s=rib(...A,y1+h,...a2,y2,'var(--ad)')+rib(...O,y1+h,...o2,y2,'var(--ink)')+rib(...B,y1+h,...b2,y2,'var(--hi)').replace('.3','.8')
+ +rib(...a2,y2+h,...a3,y3,'var(--ad)')+rib(...o2,y2+h,...o3,y3,'var(--ink)')+rib(...b2,y2+h,...b3,y3,'var(--hi)').replace('.3','.8');
+ const lab=(y,t,d)=>T(40,y-10,t,'style="font-weight:700;font-size:15px"')+T(450,y-10,d,`${end} class="dim"`);
+ s+=lab(y1,'C','what you write')+tok(A[0],y1,A[1],c.name,'a')+tok(O[0],y1,O[1],opc,'o')+tok(B[0],y1,B[1],val,'b')+T(B[0]+B[1]+4,y1+31,';','class="m" style="font-size:25px"');
+ s+=T(450,y1+h+38,'XC8 compiler',`${end} class="dim"`)+T(450,y1+h+56,'translates',`${end} class="dim"`);
+ s+=T(334,y2+18,'Assembly','style="font-weight:700;font-size:15px"')+T(334,y2+37,'one CPU instruction','class="dim" style="font-size:13px"');
+ s+=tok(o2[0],y2,o2[1],st.set?'BSF':'BCF','o')+tok(a2[0],y2,a2[1],c.name,'a')+T(256,y2+31,',','class="m" style="font-size:25px"')+tok(b2[0],y2,b2[1],st.bit,'b');
+ [...c.bits].forEach((v,i)=>{const f=cell(i);s+=R(m0+i*cw,y3,cw-2,h,`fill="${f[0]}"`)+T(m0+i*cw+14,y3+31,v,`${mid} class="m" style="font-size:22px;font-weight:700;${f[1]}"`);
+  s+=`<path d="M${m0+i*cw+14} ${y3+h}V${y3+h+52}" stroke="${v=='1'?'var(--ink)':'var(--line)'}" stroke-width="${v=='1'?5:1.5}"/>`+T(m0+i*cw+14,y3+h+68,v=='1'?'5 V':'0',`${mid} class="${v=='1'?'':'dim'}" style="font-size:13px"`)});
+ s+=T(m0,y3+h+97,'Machine code','style="font-weight:700;font-size:15px"')+T(450,y3+h+97,'14 real wires inside the chip',`${end} class="dim"`);
+ $('layers').innerHTML=s;$('layers').setAttribute('aria-label',`${c.name} ${st.set?'set':'clear'} bit ${st.bit} in C, assembly ${st.set?'BSF':'BCF'} ${c.name}, ${st.bit} and machine code ${c.bits}`);
+}
+function fields(c){
+ const li=(k,v,on)=>`<li class="${on?'on':''}"><span class="m">${k}</span><span>${v}</span></li>`;
+ $('fields').innerHTML=[['Do what?',c.op,'The first four bits pick the operation. These four work on single bits:',[['0100','clear a bit (BCF)'],['0101','set a bit (BSF)'],['0110','skip if clear (BTFSC)'],['0111','skip if set (BTFSS)']]],
+ ['To which bit?',c.bb,'Three bits count from 0 to 7, enough to name any bit in an 8-bit register.',[0,1,2,3,4,5,6,7].filter(i=>Math.abs(i-Math.min(6,Math.max(1,st.bit)))<2).map(i=>[b(i,3),'bit '+i])],
+ ['In which register?',c.aa,'Seven bits hold the register’s address. Every port is a numbered place in memory.',[6,7,8].map(i=>[b(i,7),`address ${i}: PORT${' ABCD'[i-4]}`])]]
+ .map(([q,v,t,l])=>`<div><div class="m big" style="font-size:34px">${v}</div><h3>${q}</h3><p style="margin:0">${t}</p><ul class="k">${l.map(([k,x])=>li(k,x,k==v)).join('')}</ul></div>`).join('');
+ $('pn').textContent=c.name;$('hx').textContent='0x'+hex(parseInt(c.bits,2),4);
+}
+const NM=['Fetch','Q1','Q2','Q3','Q4','Pin'];
+function caps(c){const g=st.set;return[
+ ['Fetch the word',`The program counter holds the address of the next instruction. Flash memory puts that word on 14 wires and the instruction register holds it.`],
+ ['Q1: decode',`The first four bits, <code>${c.op}</code>, go into logic gates. Only one pattern matches “${g?'set':'clear'} bit”, so only that control line switches on.`],
+ ['Q2: read the register',`The address bits <code>${c.aa}</code> select ${c.name}. The voltages on its eight pins are copied into the CPU as <code>${b(c.old,8)}</code>.`],
+ ['Q3: change one bit',`The three bits <code>${c.bb}</code> become a mask with ${g?'a single 1':'a single 0'}. The ALU does ${g?'OR':'AND'}, so bit ${st.bit} becomes ${g} and the other seven stay as they were.`],
+ ['Q4: write it back',`The result is stored in ${c.name}’s data latch. The latch keeps holding it after the CPU has moved on.`],
+ ['The pin changes',`The latch drives the output transistors, and pin ${c.pin} goes to ${g?'5 V. Current flows and the LED lights':'0 V. The LED goes out'}. Q1 to Q4 take 1 µs with a 4 MHz clock, like the one on your lab board.`]]}
+function hw(c){const s=st.step,on=(...a)=>a.includes(s);let h='',t='';
+ const wire=(d,...a)=>{if(on(...a))h+=P(d,'hl');t+=P(d)+''};
+ const arrow=(x,y,dir)=>{const q={d:`M${x-6} ${y-9}L${x} ${y}L${x+6} ${y-9}Z`,r:`M${x-9} ${y-6}L${x} ${y}L${x-9} ${y+6}Z`,l:`M${x+9} ${y-6}L${x} ${y}L${x+9} ${y+6}Z`,u:`M${x-6} ${y+9}L${x} ${y}L${x+6} ${y+9}Z`}[dir];t+=`<path d="${q}" fill="var(--ink)"/>`};
+ const box=(x,y,w,hh,n,...a)=>{if(on(...a))h+=R(x-6,y-6,w+12,hh+12,'fill="var(--hi)"');t+=R(x,y,w,hh)+T(x+10,y+20,n,'style="font-weight:700"')};
+ const v=(x,y,n,o='')=>T(x,y,n,`class="m" ${o}`);
+ box(20,20,150,50,'Program counter',0);t+=T(30,60,'address, 13 bits','class="dim" style="font-size:13px"');
+ wire('M95 70V104',0);arrow(95,104,'d');
+ box(20,104,150,176,'Flash memory',0);t+=T(30,142,'8192 words, 14 bits','class="dim" style="font-size:13px"');
+ for(let i=0;i<5;i++)t+=R(30,154+i*23,130,20,i==2?'fill="var(--ink)"':'fill="var(--plane)"')+(i==2?T(95,154+i*23+15,'0x'+hex(parseInt(c.bits,2),4),`${mid} class="m" style="fill:var(--bg)"`):T(95,154+i*23+14,'· · ·',`${mid} class="dim"`));
+ wire('M170 210H200V128H232',0);arrow(232,128,'r');
+ t+=T(232,96,'Instruction register, 14 flip-flops','style="font-weight:700"');
+ if(on(0))h+=R(226,104,460,48,'fill="var(--hi)"');
+ if(on(1))h+=R(226,104,138,48,'fill="var(--hi)"');if(on(2))h+=R(452,104,234,48,'fill="var(--hi)"');if(on(3))h+=R(356,104,104,48,'fill="var(--hi)"');
+ [...c.bits].forEach((x,i)=>{const f=cell(i);t+=R(232+i*32,110,31,36,`fill="${f[0]}" stroke="var(--ink)"`)+T(232+i*32+15.5,134,x,`${mid} class="m" style="font-size:18px;${f[1]}"`)});
+ wire('M297 146V210',1);arrow(297,210,'d');wire('M408 146V210',3);arrow(408,210,'d');wire('M590 146V210',2);arrow(590,210,'d');
+ box(232,210,130,64,'Decoder',1);t+=T(242,260,st.set?'set bit: on':'clear bit: on');
+ box(372,210,110,64,'Bit select',3);t+=v(382,260,b(c.mask,8));
+ box(500,210,180,64,'Register select',2);t+=T(510,260,`0${c.a}h is ${c.name}`);
+ wire('M297 274V340',3);arrow(297,340,'d');wire('M427 274V340',3);arrow(427,340,'d');wire('M530 274V340',2);arrow(530,340,'d');
+ box(232,340,250,98,'ALU',3);
+ [['was',c.old],[st.set?'OR':'AND',c.mask],['now',c.res]].forEach(([k,n],i)=>{const y=364+i*24;t+=T(330,y,k,`${end} class="dim"`);[...b(n,8)].forEach((q,j)=>{const me=7-j==st.bit;if(me)t+=R(340+j*16-1,y-14,16,20,'fill="var(--hi)"');t+=v(347+j*16,y,q,mid)})});
+ box(500,340,180,98,'Input buffers',2);t+=T(510,382,`read ${c.name}’s pins`,'class="dim"')+v(510,408,b(c.old,8));
+ wire('M500 400H482',2,3);arrow(483,400,'l');
+ wire('M357 438V500',4);arrow(357,500,'d');t+=T(367,474,'8 wires: the data bus','class="dim" style="font-size:13px"');
+ box(232,500,250,56,'Data latch',4,5);t+=v(242,545,b(c.res,8))+T(470,545,`holds ${c.name}`,`${end} class="dim"`);
+ wire('M482 528H510',5);arrow(510,528,'r');box(510,500,84,56,'Driver',5);t+=T(520,545,'2 switches','class="dim" style="font-size:13px"');
+ wire('M594 528H624',5);wire('M632 520V438',2);arrow(632,438,'u');
+ t+=`<circle cx="632" cy="528" r="9" fill="${s>4&&st.set?'var(--hi)':'var(--box)'}" stroke="var(--ink)" stroke-width="2"/>`+T(632,556,c.pin,`${mid} style="font-weight:700"`);
+ wire('M641 528H672',5);const lit=s>4?st.set:!st.set;if(lit)h+='<circle cx="688" cy="528" r="27" fill="#ff5a4d" opacity=".35"/>';
+ t+=`<path d="M672 540V524a14 14 0 0 1 28 0V540Z" fill="${lit?'#f0342a':'var(--plane)'}" stroke="var(--ink)" stroke-width="1.5"/>`+T(686,564,'LED',mid);
+ t+=R(20,340,150,216)+T(30,360,'Clock, 4 MHz','style="font-weight:700"');
+ [1,2,3,4].forEach((q,i)=>{const y=400+i*38,x=56+i*25;if(s==q)h+='',t+=R(26,y-23,138,32,'fill="var(--hi)"');t+=T(32,y,'Q'+q)+P(`M56 ${y}H${x}V${y-15}H${x+25}V${y}H158`)});
+ t+=T(30,548,'one instruction: 1 µs','class="dim" style="font-size:13px"');
+ $('hw').innerHTML=h+t;$('hw').setAttribute('aria-label','CPU block diagram, step '+NM[s]);
+ const k=caps(c)[s];$('cap').innerHTML=`<b>${k[0]}</b><p>${k[1]}</p>`;
+ $('steps').innerHTML=NM.map((n,i)=>`<button data-i="${i}" aria-pressed="${i==s}">${n}</button>`).join('');$('prev').disabled=!s;$('next').disabled=s==5;
+}
+function blocks(c){
+ const w=(d,on)=>(on?P(d,'hl').replace('class="hl"','class="hl" style="stroke-width:8"'):'')+P(d);
+ const gate=(x,y,kind)=>`<path d="${kind=='or'?`M${x} ${y}q14 25 0 50q40 0 58 -25q-18 -25 -58 -25Z`:`M${x} ${y}h28a25 25 0 0 1 0 50h-28Z`}" class="bx" style="stroke-width:2"/>`;
+ const fl=R(20,96,190,34,F(M.si))+R(28,96,44,18,F('#8b8fa3'))+R(158,96,44,18,F('#8b8fa3'))+R(74,34,82,18,F(M.po))+R(74,52,82,8,F(M.ox))+R(74,60,82,18,F('var(--hi)')+' stroke="#111"')+R(74,78,82,18,F(M.ox))+[84,97,110,123,136,147].map(x=>`<circle cx="${x}" cy="69" r="3.2" fill="#111"/>`).join('')+T(115,24,'control gate',mid)+T(165,74,'trapped')+T(165,89,'electrons')+T(115,122,'silicon',`${mid} ${dark}`);
+ const inv=(x,y,f)=>`<path d="M${x} ${y-18}L${x+f*34} ${y}L${x} ${y+18}Z" class="bx" style="stroke-width:2"/><circle cx="${x+f*39}" cy="${y}" r="5" class="bx"/>`;
+ const q=st.set,la=w('M44 40H88M132 40H190V104H142M98 104H44V40',0)+inv(88,40,1)+inv(142,104,-1)+T(24,77,1-q,`class="m" style="font-size:22px;font-weight:700"`)+T(200,77,q,'class="m" style="font-size:22px;font-weight:700"');
+ let de='';[...c.op].forEach((v,i)=>{const y=25+i*28,nt=v=='0';de+=T(18,y+5,v,'class="m" style="font-size:18px"')+w(`M34 ${y}H${nt?52:120}`+(nt?`M84 ${y}H120`:''),v=='1');if(nt)de+=`<path d="M52 ${y-10}L72 ${y}L52 ${y+10}Z" class="bx"/><circle cx="77" cy="${y}" r="4" class="bx"/>`});
+ de+=`<path d="M120 12h24a55 55 0 0 1 0 110h-24Z" class="bx" style="stroke-width:2"/>`+w('M199 67H222',1)+T(150,72,'AND',mid)+T(210,55,1,'class="m" style="font-size:18px"');
+ const kind=st.set?'or':'and',al=w('M34 50H84M34 80H84',0)+(st.set?w('M34 80H84',1):w('M34 50H84',1))+gate(st.set?76:84,40,kind)+w('M136 65H190',st.set)+T(14,56,1-st.set,'class="m" style="font-size:20px"')+T(14,86,st.set,'class="m" style="font-size:20px"')+T(200,72,st.set,'class="m" style="font-size:20px"')+T(48,38,'old bit',mid)+T(48,106,'mask bit',mid)+T(105,70,st.set?'OR':'AND',mid);
+ $('blocks').innerHTML=[['Flash memory: charge on a sealed gate',fl,'Electrons sit on a gate sealed in glass. They stay there with the power off, which is how your program survives. The data sheet quotes over 40 years for the chip’s EEPROM, which also stores charge.'],
+ ['Latch: two inverters in a loop',la,`Each inverter feeds the other the opposite value, so the loop holds a ${st.set} for as long as there is power. Registers and RAM work this way.`],
+ ['Decoder: gates that match one pattern',de,`This gate gives 1 only for ${c.op}. A 4-input AND takes 10 transistors, plus 2 for each inverter.`],
+ [`ALU, one bit: a${st.set?'n OR':'n AND'} gate`,al,`This is bit ${st.bit}. Eight of these work at the same time, one for each bit. Each gate takes 6 transistors.`]]
+ .map(([n,g,t])=>`<div><svg viewBox="0 0 240 140" role="img" aria-label="${n}">${g}</svg><h3 style="margin-top:12px">${n}</h3><p>${t}</p></div>`).join('');
+}
+function cir(c){const g=st.set;let h='',t='';
+ h+=P(g?'M250 46V196H336H400V372':'M250 344V196H336','hl');
+ const fet=(y,on,p)=>P(`M${p?212:206} ${y}`)+`<path d="M218 ${y-24}V${y+24}M228 ${y-28}V${y+28}M228 ${y-20}H250M228 ${y+20}H250" class="ln" style="stroke-width:3"/>`+(p?`<circle cx="211" cy="${y}" r="6" class="bx" style="stroke-width:2"/>`:'');
+ t+=P('M220 46H280')+T(290,51,'VDD, 5 V','style="font-weight:700"')+P('M250 46V100M250 140V252M250 292V344')+fet(120,g,1)+fet(272,!g,0);
+ t+=P('M220 344H280M232 351H268M243 358H257')+T(216,362,'VSS, 0 V',`${end} style="font-weight:700"`);
+ t+=T(262,112,'PMOS','style="font-weight:700"')+T(262,130,g?'on':'off')+T(262,268,'NMOS','style="font-weight:700"')+T(262,286,g?'off':'on');
+ t+=R(16,166,112,60)+T(26,188,'Data latch','style="font-weight:700"')+T(26,212,`Q = ${g}`,'class="m"')+P('M128 196H168V120H205M168 196V272H218')+T(134,186,`Q̄=${1-g}`,'class="m" style="font-size:13px"');
+ t+=P('M250 196H336M348 196H400V222M400 276V300M400 332V372M380 372H420M388 379H412M395 386H405')+`<circle cx="342" cy="196" r="8" class="bx" style="stroke-width:2"/>`+T(342,178,c.pin,`${mid} style="font-weight:700"`)+T(342,222,'pin '+c.no,`${mid} class="dim"`);
+ t+=R(390,222,20,54)+T(418,246,'330 Ω')+T(418,263,'(example)','class="dim" style="font-size:13px"');
+ if(g)h+='<circle cx="400" cy="316" r="36" fill="#ff5a4d" opacity=".4"/>';
+ t+=`<path d="M386 300H414L400 324Z" fill="${g?'#f0342a':'var(--box)'}" stroke="var(--ink)" stroke-width="2"/>`+P('M386 326H414M400 324V332')+T(424,321,'LED','style="font-weight:700"')+T(180,404,g?'Yellow: the path the current takes':'Yellow: the pin is tied to 0 V','class="dim"');
+ $('cir').innerHTML=h+t;$('cir').setAttribute('aria-label',`Output driver with ${g?'PMOS on':'NMOS on'}`);
+ $('drv').innerHTML=g?`Writing 1 makes Q̄ = 0. The upper transistor turns on and joins pin ${c.pin} to the 5&nbsp;V supply.`:`Writing 0 makes Q̄ = 1. The lower transistor turns on and joins pin ${c.pin} to 0&nbsp;V.`;
+ $('amps').innerHTML=g?'A red LED drops about 2&nbsp;V, so a 330&nbsp;Ω resistor gives roughly (5 − 2) / 330 = 9&nbsp;mA. The pin’s limit is 25&nbsp;mA.':'With 0&nbsp;V at the pin there is nothing to push current through the LED, so it stays dark.';
+ $('board').textContent=(st.port=='B'&&st.bit<4?`On your lab board ${c.pin} is a push button, not an LED, so this drawing is a separate circuit. `:'')+(st.port=='C'&&st.bit<2?`This is the ${st.bit?'red':'green'} LED on your lab board’s daughter board. `:'The green LED on your daughter board is RC0: choose port C, bit 0 above. ')+'The data sheet draws these two transistors for port A and shows the same stage as one symbol for other ports.';
+}
+function cut(c){const g=st.set;let s='';const r=(x,y,w,h,f)=>R(x,y,w,h,F(f));
+ s+=r(20,250,680,150,M.si)+`<path d="M372 250H690V322q0 24 -24 24H396q-24 0 -24 -24Z" fill="${M.nw}"/>`+r(20,72,680,178,M.ox)+r(20,46,680,26,M.ni);
+ [[86,M.np],[230,M.np],[418,M.pp],[562,M.pp]].forEach(([x,f])=>s+=`<path d="M${x} 250h74v20q0 12 -12 12h-50q-12 0 -12 -12Z" fill="${f}"/>`);
+ s+=r(344,250,24,42,M.ox);
+ [[116],[260],[448],[592]].forEach(([x])=>s+=r(x,146,14,104,M.w));
+ s+=r(80,122,88,24,M.al)+r(236,122,250,24,M.al)+r(562,122,88,24,M.al);
+ [[156],[488]].forEach(([x],i)=>{s+=r(x,216,78,27,M.po)+r(x,243,78,7,'#f4ffff')+`<rect x="${x}" y="243" width="78" height="7" fill="none" stroke="#111" stroke-width=".7"/>`;const on=i?g:!g;if(on)s+=r(x+2,250,74,11,'#ffe600')});
+ const d=(x,y,t,o=mid)=>T(x,y,t,`${o} ${dark}`),l=(x,y,t)=>T(x,y,t,`${mid} ${light}`);
+ s+=d(360,64,'silicon nitride cap')+d(124,139,'aluminium')+d(361,139,`aluminium, out to ${c.pin}`)+d(606,139,'aluminium')+d(124,114,'0 V')+d(606,114,'5 V')+d(361,190,'silicon dioxide (glass)');
+ s+=d(195,234,'polysilicon')+d(527,234,'polysilicon')+d(195,208,`gate at ${g?'0 V':'5 V'}`)+d(527,208,`gate at ${g?'0 V':'5 V'}`)+d(138,174,'tungsten','')+d(585,174,'tungsten',end);
+ s+=l(123,272,'n-type')+l(267,272,'n-type')+l(455,272,'p-type')+l(599,272,'p-type')+d(195,g?272:277,g?'off':'on')+d(527,g?277:272,g?'on':'off');
+ s+='<path d="M165 247L144 306" stroke="#111"/><path d="M497 247L476 306" stroke="#111"/>'+d(144,319,'gate oxide')+d(476,319,'gate oxide')+d(600,322,'n-type well (phosphorus)')+d(194,372,'p-type silicon (boron)');
+ s+=T(195,34,'NMOS',`${mid} style="font-weight:700"`)+T(527,34,'PMOS',`${mid} style="font-weight:700"`);
+ const f=g?'M606 122V262H448V134H361V122':'M124 122V262H267V134H361V122';
+ s+=`<path d="${g?'M599 150V255H455V134H372':'M123 150V255H267V134H350'}" fill="none" stroke="#ffe600" stroke-width="6" stroke-linejoin="round" opacity=".95"/>`+[...Array(2)].map(()=>'').join('');
+ // redraw labels hidden by the path
+ s+=d(361,139,`aluminium, out to ${c.pin}`).replace('<text','<text paint-order="stroke" stroke="#b7bfc7" stroke-width="5"');
+ $('cut').innerHTML=s;$('cut').setAttribute('aria-label',`Cross-section of the NMOS and PMOS transistors, ${g?'PMOS':'NMOS'} conducting`);
+ $('xs').innerHTML=(g?'With 0&nbsp;V on the gate, the PMOS transistor’s field pulls positive “holes” up under the gate oxide. They form a thin conducting channel':'With 5&nbsp;V on the gate, the NMOS transistor’s field pulls electrons up under the gate oxide. They form a thin conducting channel')+` that joins ${g?'5&nbsp;V':'0&nbsp;V'} to the pin (yellow). The gate never touches the silicon: a layer of glass sits between them.`;
+}
+function pkg(c){let s='';
+ s+=`<path d="M186 96H534L546 150L534 236H186L174 150Z" fill="${M.ep}" stroke="var(--line)"/>`;
+ const ld=k=>{const m=k<0?'':'translate(720 0) scale(-1 1)';return `<g transform="${m}"><path d="M254 152V163H150V300L143 316L135 300V152Z" fill="${M.cu}"/><path d="M174 150H133V300L143 318" fill="none" stroke="${M.sn}" stroke-width="4"/></g>`};
+ s+=ld(-1)+ld(1)+R(284,184,152,13,F(M.cu))+R(300,178,120,6,F(M.ag))+R(304,160,112,18,F(M.si));
+ s+=`<path d="M314 160C306 118 262 118 244 152M406 160C414 118 458 118 476 152" fill="none" stroke="${M.au}" stroke-width="3.5"/>`;
+ const lb=(x,y,t,o=mid)=>T(x,y,t,o+' style="font-weight:700"');
+ const ps=d=>`<path d="${d}" class="lead"/>`,wh=d=>`<path d="${d}" stroke="#fff" fill="none"/>`;
+ s+=lb(360,34,'Silicon die')+T(360,52,'a few mm across',`${mid} class="dim"`)+ps('M360 58V96')+wh('M360 96V160')+lb(540,60,'Gold bond wire')+ps('M520 66L500 96')+wh('M500 96L450 128');
+ s+=T(366,214,'Epoxy resin',`${mid} ${light}`)+T(366,230,'with silica',`${mid} ${light}`)+lb(218,286,'Silver-filled epoxy glue','')+ps('M306 272V236')+wh('M306 236V182')+lb(420,286,'Copper pad','')+ps('M426 272V236')+wh('M426 236V198');
+ s+=lb(126,196,'Copper alloy leg',end)+T(126,214,'plated with tin',`${end} class="dim"`)+lb(594,250,`Pin ${c.no}: ${c.pin}`,'')+T(594,268,'to the circuit','class="dim"');
+ s+=ps('M174 322V336M546 322V336M174 329H546')+R(300,320,120,18,'fill="var(--bg)"')+T(360,334,'13.8 mm wide',mid);
+ $('pkg').innerHTML=s;$('pkg').setAttribute('aria-label','Cutaway of a 40-pin chip package seen from the end');
+ $('pk').innerHTML=`To reach the outside, the signal runs from the die along a gold wire to copper leg ${c.no}, which is pin ${c.pin}.`;
+}
+function led(){let s='';
+ const lit=st.set;if(lit)s+='<circle cx="352" cy="110" r="105" fill="#ff5a4d" opacity=".22"/>';
+ s+=`<path d="M296 200V94a56 56 0 0 1 112 0V200H420V214H284V200Z" fill="#e8564c" opacity=".38" stroke="var(--ink)" stroke-width="1.5"/>`;
+ s+=`<path d="M326 284V126L318 98H362L354 126V150H338V284Z" fill="${M.al}" stroke="#111"/><path d="M326 98L333 113H347L354 98Z" fill="#fff"/>`+R(334,103,12,9,`fill="${M.ga}" stroke="#111"`)+`<path d="M374 270V108H386V270Z" fill="${M.al}" stroke="#111"/><path d="M340 103C344 78 372 78 380 108" fill="none" stroke="${M.au}" stroke-width="3"/>`;
+ const lb=(x,y,t,o)=>T(x,y,t,o+' style="font-weight:700"'),ps=d=>`<path d="${d}" class="lead"/>`;
+ s+=lb(232,26,'Gold wire',end)+ps('M236 22L356 84')+lb(232,60,'Crystal chip',end)+T(232,78,'aluminium gallium',`${end} class="dim"`)+T(232,95,'indium phosphide',`${end} class="dim"`)+ps('M236 56L336 106')+lb(232,140,'Reflector cup',end)+ps('M236 136L322 112')+lb(432,176,'Clear')+T(432,193,'epoxy','style="font-weight:700"')+ps('M428 172L400 160')+lb(314,268,'Plated',end)+lb(314,285,'steel legs',end);
+ s+=`<path d="M10 210H44M176 210H210" stroke="${M.al}" stroke-width="5"/>`+R(44,188,132,44,`fill="${M.ce}" stroke="#111" rx="12"`)+[62,80,98,116,134,150].map(x=>`<path d="M${x} 189l9 42" stroke="${M.cb}" stroke-width="9"/>`).join('')+R(42,186,14,48,F(M.w))+R(164,186,14,48,F(M.w));
+ s+=T(110,176,'Resistor',`${mid} style="font-weight:700"`)+T(110,254,'carbon film spiral',`${mid} class="dim"`)+T(110,272,'on a ceramic rod',`${mid} class="dim"`);
+ $('led').innerHTML=s;$('led').setAttribute('aria-label','Cutaway of a carbon film resistor and a red LED');
+}
+$('mat').innerHTML=[['cu','Copper alloy','Chip legs and pad','Carries current and heat well, and bends without cracking.'],['au','Gold','Bond wires','Doesn’t rust, so a very fine wire keeps a good joint for years.'],['al','Aluminium','Wiring on the chip','Sticks to glass and is easy to etch into fine tracks.'],['w','Tungsten','Contacts between wiring and silicon','Fills deep, narrow holes evenly.'],['si','Silicon with added boron or phosphorus','Transistors','Can be switched between conducting and not conducting.'],['cb','Carbon film','Resistor','Conducts poorly by a known amount, so it sets the current.'],['ga','Aluminium gallium indium phosphide','LED chip','Its electrons release energy as red light. A common choice for red LEDs.'],['al','Plated steel','LED legs','Cheap, stiff and easy to solder.'],['ox','Silicon dioxide (glass)','Gate oxide, and between wires','An excellent insulator that can be grown on the silicon itself.'],['po','Polysilicon','Transistor gates','Conducts, and survives the hot steps that come after it is laid down.'],['ni','Silicon nitride','Top cap of the die','Keeps out water and salts.'],['ag','Epoxy with silver flakes','Glue under the die','Holds the die and carries heat into the copper.'],['ep','Epoxy with silica powder','Black body','Tough and insulating. The silica makes it swell less when hot, which protects the wires.'],['sn','Tin','Coating on the legs','Solder sticks to it, and it keeps the copper from tarnishing.']].map(([k,...r])=>`<tr><td><span class="sw" style="background:${M[k]}"></span>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const OPT={port:['B','C','D'].map(x=>[x,'Port '+x]),bit:[0,1,2,3,4,5,6,7].map(x=>[x,x]),set:[[1,'Set it to 1'],[0,'Clear it to 0']]};
+function draw(){const c=calc();document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(!e.children.length)e.innerHTML=OPT[k].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');[...e.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==String(st[k])))});layers(c);fields(c);hw(c);blocks(c);cir(c);cut(c);pkg(c);led()}
+document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const p=x.closest('[data-k]');if(p){const k=p.dataset.k;st[k]=k=='port'?x.dataset.v:+x.dataset.v;draw()}else if(x.dataset.i){st.step=+x.dataset.i;hw(calc());$('steps').children[st.step].focus()}else{st.step=Math.max(0,Math.min(5,st.step+(x.id=='next'?1:-1)));hw(calc())}});
+const h=window.claude?.hot;h?.snapshot?.(()=>st);const start=d=>{if(d&&AD[d.port])Object.assign(st,d);draw()};h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>
