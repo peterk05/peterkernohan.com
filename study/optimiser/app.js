@@ -72,12 +72,7 @@ function nowTopic(x) {
 }
 function homePage() {
   if (demo() && location.hash !== '#study') return `<h1>Your exams haven't loaded</h1><p class="lead">Your progress is safe in your account. Check your connection, then load the page again.</p><div class="row">${btn('reload', 'Load it again', '', 'go big')}</div>`;
-  if (active()) return studyPage();
-  const x = planParts(); if (typeof x === 'string') return `<h1>Study</h1>${x}`;
-  const t = nowTopic(x), c = t && course(t.course), begun = t && stepDone(t).some(Boolean);
-  return `${demoNote()}${t ? `<div class="one" ${k(c)}><p class="tag"><span class="sw"></span>${esc(c.name)}${c.when ? `, exam ${daysTo(c)}` : ''}</p><h1>${esc(t.name)}</h1>${t.why && t.why[0] ? `<p class="why">${esc(t.why[0])}</p>` : ''}
-  <div class="row">${btn('begin', begun ? 'Carry on' : 'Start', t.key, 'go big')}<a href="#topics">Choose another topic</a></div><p class="dim small">Starts the timer. Work down the list.</p>${steps5(t)}</div>` : x.next}
-  ${dueBox()}<a class="strip" href="#progress"><span>Predicted average</span><b>${r0(x.p.avgNow)}</b><span class="dim">goal ${x.p.cfg.goal}</span><span class="to">Progress</span></a>`;
+  return networkPage();
 }
 // ---- Progress
 const subnav = (on = 'track') => `<div class="tabs">${[['progress', 'Scores'], ['notebook', 'Notebook'], ['log', 'Log']].map(([i, l]) => `<a href="#${i}" ${on === i ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>`;
@@ -197,8 +192,9 @@ function formulaPage() {
 function guidePage() {
   const w = (t, s) => wordBit(t, s), paper = x => `<div class="leaf on" style="--pen:#ffe45c">${x}</div>`;
   return `${demoNote()}<div class="guide"><h1>Help</h1>
-  <h2>A session</h2><ol class="gl">${STEPS.map(([, l, x, m]) => `<li><b>${l}</b>, about ${m}. ${x}</li>`).join('')}</ol><p>Press Start on <a href="#home">Study</a> and it opens on the topic worth the most marks for your time. You can stop at any step and carry on later.</p>
+  <h2>A session</h2><ol class="gl">${STEPS.map(([, l, x, m]) => `<li><b>${l}</b>, about ${m}. ${x}</li>`).join('')}</ol><p>Press Start on <a href="#home">Network</a> and it opens on the topic worth the most marks for your time. You can stop at any step and carry on later.</p>
   <h2>What the pen marks mean</h2><ul class="gw"><li>${paper(w('register', 0))}<b>Plain</b><span>Not highlighted yet</span></li><li>${paper(w('register', 1))}<b>Highlighted</b><span>Still to learn</span></li><li>${paper(w('register', 2))}<b>One line</b><span>You knew it once</span></li><li>${paper(w('register', 3))}<b>Scribbled out</b><span>You knew it on two days</span></li></ul>
+  <h2>Points</h2><ul><li>Card, keyword or line from memory: 2</li><li>Question right: 3. Tried and wrong: 1</li><li>Recalling a topic: 10</li><li>Marked problem: 10, plus 2 a mark</li><li>Connecting two topics: 20. Tried and missed: 5</li><li>Watching, reading and time: 0</li></ul><p>The rule comes from <a href="https://youtu.be/RMt6D0oxBDg" target="_blank" rel="noopener">Cynthia Bailey's Stanford lecture</a>: you learn from what you do, not from what you see. Working harder and getting things wrong are part of it.</p>
   <h2>What moves your predicted score</h2><ul class="gl"><li>Marking a problem or a past paper, and saving the mark.</li><li>Setting a topic to Learned. Only do that once you can answer a question on it without notes.</li><li>Time and reading alone don't move it.</li></ul>
   <h2>The sound</h2><p>If the timer is on and nothing happens for a while, a soft sound plays until you answer. Change it under <a href="#plan">Plan and settings</a>.</p></div>`;
 }
@@ -212,15 +208,16 @@ async function loadCopy(f) {
 }
 // On a site without Claude, the parts that need it say so
 const noClaude = () => document.documentElement.dataset.ai === 'off';
-const claudeOnly = () => `<h1>This part needs Claude</h1><p class="lead">Guided lessons and the tutor only work in the Claude version. Everything else works here.</p><div class="row"><a class="btn go" href="#home">Back to Study</a><a class="btn" href="https://claude.ai/artifact/42eULmLgjKeHbZywGBxu2F">Open the Claude version</a></div>`;
-const NAV = [['home', 'Study', /^(home$|study|recall|note-|example-|cards-|problem-|learn|fast|ask)/], ['topics', 'Topics', /^(topics|track|system|[tcp]-)/], ['progress', 'Progress', /^(progress|notebook|results|log)/]];
+const claudeOnly = () => `<h1>This part needs Claude</h1><p class="lead">Guided lessons and the tutor only work in the Claude version. Everything else works here.</p><div class="row"><a class="btn go" href="#home">Back to your network</a><a class="btn" href="https://claude.ai/artifact/42eULmLgjKeHbZywGBxu2F">Open the Claude version</a></div>`;
+const NAV = [['home', 'Network', /^(home$|connect|study|recall|note-|example-|cards-|problem-|learn|fast|ask)/], ['topics', 'Topics', /^(topics|track|system|[tcp]-)/], ['progress', 'Progress', /^(progress|notebook|results|log)/]];
 function draw(keep) {
   if (!Store.ready() && demo()) return;
   const h = decodeURIComponent(location.hash.slice(1)) || 'home', [, kind, rest] = h.match(/^([ctp])-(.+)$/) || [], [a, b] = (rest || '').split('--'), c = kind && course(a), f = document.activeElement && document.activeElement.id, open = [...main.querySelectorAll('details[open]')].map(d => d.firstChild.textContent.slice(0, 9)), y = scrollY;
   $('nav').innerHTML = NAV.map(([i, l, r]) => `<a href="#${i}" ${r.test(h) ? 'aria-current="page"' : ''}>${l}</a>`).join('');
-  main.innerHTML = kind ? !c ? '<h1>That course isn\'t here</h1><p><a href="#topics">See your topics</a></p>' : kind === 'c' ? coursePage(c, b) : kind === 't' ? topicPage(c, b) : c.papers.find(p => p.id === b) ? paperPage(c, c.papers.find(p => p.id === b)) : coursePage(c, 'papers') : ({ plan: planPage, progress: progressPage, topics: () => trackPage(''), courses: planPage, results: logPage, formula: formulaPage, log: logPage, study: studyPage, science: sciencePage, guide: guidePage, ...(noClaude() ? { backup: backupPage } : {}) }[h] || (noClaude() && /^(ask|learn|fast)/.test(h) ? claudeOnly : /^track/.test(h) ? () => trackPage(h.slice(6)) : /^notebook/.test(h) ? () => notebookPage(h.slice(9)) : /^note-/.test(h) ? () => notePage(h.slice(5)) : /^cards-/.test(h) ? () => cardsPage(h.slice(6)) : /^example-/.test(h) ? () => examplePage(h.slice(8)) : /^problem-/.test(h) ? () => problemPage(h.slice(8)) : /^system-/.test(h) ? () => systemPage(h.slice(7)) : /^ask/.test(h) ? () => askPage(h.slice(4)) : /^fast-/.test(h) ? () => fastPage(h.slice(5)) : /^learn-/.test(h) ? () => learnPage(h.slice(6)) : /^recall-/.test(h) ? () => recallPage(h.slice(7)) : homePage))();
+  main.innerHTML = kind ? !c ? '<h1>That course isn\'t here</h1><p><a href="#topics">See your topics</a></p>' : kind === 'c' ? coursePage(c, b) : kind === 't' ? topicPage(c, b) : c.papers.find(p => p.id === b) ? paperPage(c, c.papers.find(p => p.id === b)) : coursePage(c, 'papers') : ({ plan: planPage, progress: progressPage, topics: () => trackPage(''), courses: planPage, results: logPage, formula: formulaPage, log: logPage, study: studyPage, science: sciencePage, guide: guidePage, ...(noClaude() ? { backup: backupPage } : {}) }[h] || (noClaude() && /^(ask|learn|fast)/.test(h) ? claudeOnly : /^track/.test(h) ? () => trackPage(h.slice(6)) : /^notebook/.test(h) ? () => notebookPage(h.slice(9)) : /^note-/.test(h) ? () => notePage(h.slice(5)) : /^connect-/.test(h) ? () => connectPage(h.slice(8)) : /^cards-/.test(h) ? () => cardsPage(h.slice(6)) : /^example-/.test(h) ? () => examplePage(h.slice(8)) : /^problem-/.test(h) ? () => problemPage(h.slice(8)) : /^system-/.test(h) ? () => systemPage(h.slice(7)) : /^ask/.test(h) ? () => askPage(h.slice(4)) : /^fast-/.test(h) ? () => fastPage(h.slice(5)) : /^learn-/.test(h) ? () => learnPage(h.slice(6)) : /^recall-/.test(h) ? () => recallPage(h.slice(7)) : homePage))();
   main.className = !kind && demo() && !/^(topics|track.*|note.*|cards.*|example.*|problem.*|system.*|plan|progress|courses|results|formula|ask.*|log|study|learn.*|recall.*|fast.*|science|guide|backup)$/.test(h) ? 'full' : h === 'home' ? 'home' : '';
   tick();
+  { const p = $('pts'), n = demo() ? 0 : points(); p.hidden = !n || h === 'home'; p.textContent = n.toLocaleString('en-IE'); p.setAttribute('aria-label', n + ' points'); }
   $('look').textContent = document.documentElement.dataset.look === 'light' ? 'Dark' : 'Light';
   $('sync').textContent = demo() ? '' : Store.text(); $('bkl').hidden = !noClaude();
   if (keep) { main.querySelectorAll('details').forEach(d => { if (open.includes(d.firstChild.textContent.slice(0, 9))) d.open = true; }); if (f && $(f)) $(f).focus({ preventScroll: true }); scrollTo(0, y); } else scrollTo(0, 0);
@@ -228,7 +225,7 @@ function draw(keep) {
 // redraw after a field is saved, unless the cursor is already in another field
 const later = () => setTimeout(() => { if (!typing()) draw(true); }, 0);
 const typing = () => { const e = document.activeElement; return e && main.contains(e) && /INPUT|TEXTAREA|SELECT/.test(e.tagName); };
-addEventListener('hashchange', () => { sure = ''; if (payoff && location.hash !== '#study') payoff = null; draw(); });
+addEventListener('hashchange', () => { sure = ''; netNew = conn && conn.fresh || ''; conn = null; if (payoff && location.hash !== '#study') payoff = null; draw(); });
 Store.on(() => { if (typing() && !demo()) return; draw(true); });
 
 // ---- Reading papers
@@ -320,25 +317,64 @@ function dueBox() {
   const D = Study.due(live().filter(c => !c.when || new Date(c.when) > new Date()).flatMap(c => T0(c)), me(), Date.now(), examAt()).slice(0, 4); if (!D.length) return '';
   return `<section class="box"><h2>Due for recall</h2>${D.map(x => `<div class="again"><span><a href="${link(x.t)}">${esc(x.t.name)}</a><span class="sub">${esc(course(x.t.course).name)}, last recalled ${x.ago === 1 ? 'yesterday' : `${x.ago} days ago`}${x.missed.length ? `. Missed last time: ${esc(x.missed[0])}` : ''}</span></span>${btn('again', 'Recall it', x.t.key)}</div>`).join('')}</section>`;
 }
-// ---- The network on Home. Brightness is how well a topic is known, links light up when both ends are, small dots are ideas from guided lessons
-let netAt = null, netMemo = null, netOf = null;
-const NETS = { none: 'Not started', learning: 'Learning', learned: 'Learned', tested: 'Tested', low: 'Go over again' };
+// ---- The network: the first screen. A dot grows as its topic's steps are done, a line is drawn when two topics are connected from memory
+const EXAMS = { emb: 'Embedded systems', prob: 'Probability', soft: 'Software engineering', rob: 'Robotics' };
+let netAt = null, netOf = null, netMemo = null, conn = null, netNew = '';
+const linkList = () => { const by = {}; live().forEach(c => { by[c.name] = c; }); return LINKS.map(l => { const f = k => { const [x, id] = k.split('/'), c = by[EXAMS[x]]; return c && c.topics.some(t => t.id === id) ? c.id + '/' + id : null; }; return { ...l, a: f(l.a), b: f(l.b), s: (Store.get('e-' + l.id) || {}).got || 0, tried: !!Store.get('e-' + l.id) }; }).filter(l => l.a && l.b); };
+const tries2 = () => Store.keys('e-').map(k => Store.get(k));
+const points = d => { const on = x => !d || Study.iso(x) === d, a = active(); return Study.points(blocks().concat(a ? [{ ...a, at: a.t0, min: 0, recall: '' }] : []).filter(b => on(b.at)), me().results.filter(r => on(r.at)), tries2().filter(e => on(e.at))); };
+const grown = t => Math.max(packOf(t) ? stepDone(t).filter(Boolean).length / 5 : 0, F.level(t.key, me()) >= 1 ? 1 : 0);
+const worth = t => { const P = packOf(t); if (!P) return []; const M = (PROBLEMS[t.name] || [])[0]; return ['', `up to +${2 * P.x[1].length}`, `up to +${2 * P.c.length}`, M ? `up to +${13 + 2 * M[1].reduce((x, m) => x + +m[0], 0)}` : '', '+10']; };
+const nextLink = (key, L = linkList()) => { const g = {}, on = k => g[k] = g[k] == null ? F.level(k, me()) > 0 || !!note(k) : g[k]; return L.filter(l => l.s < 1 && (!key || l.a === key || l.b === key)).map(l => ({ l, v: (on(l.a) ? 2 : 0) + (on(l.b) ? 2 : 0) + (l.tried ? -1 : 0) })).sort((x, y) => y.v - x.v).filter(x => x.v >= 3).map(x => x.l)[0]; };
 function netHtml(focus) {
-  const wide = innerWidth > 860, all = live(), m = me(), one = !wide && (all.find(c => c.id === (focus ? focus.split('/')[0] : netOf)) || all.find(c => !c.when || new Date(c.when) > new Date()) || all[0]), C = wide ? all : [one], W = wide ? 1240 : 390, rows = Math.ceil(C.length / (wide && C.length > 4 ? 3 : 2)), H = wide ? Math.max(420, 400 * rows) : Math.max(400, 26 * one.topics.length), sig = JSON.stringify([W, H, C.map(c => [c.id, c.at]), m.chance]);
-  if (!netMemo || netMemo.sig !== sig) netMemo = { sig, W, ...Net.layout(C, m, W, H, wide || 1) };
-  const { N, E, G } = netMemo, K = F.known(m), D = new Set(Study.due(N.map(n => n.t), m, Date.now(), examAt()).map(x => x.t.key)), st = {}; N.forEach(n => { st[n.key] = F.status(n.key, m, K); });
-  const lv = k => /learned|tested/.test(st[k]) ? 2 : st[k] === 'none' ? 0 : 1, f = v => v.toFixed(1), run = active(), at = focus || netAt, sel = at && N.find(n => n.key === at);
-  const near = sel ? new Set(E.filter(e => e.a === sel || e.b === sel).flatMap(e => [e.a.key, e.b.key]).concat(sel.key)) : null, idea = n => { const l = lesson(n.key); return l ? l.ideas.slice(-12) : []; }; let ideas = 0;
-  const pts = N.map(n => { const I = idea(n), R = n.r + (wide ? 9 : 6); ideas += I.length; const s = st[n.key], big = false; return `<g class="n ${s}${D.has(n.key) ? ' due' : ''}${run && run.key === n.key ? ' run2' : ''}${near ? near.has(n.key) ? n === sel ? ' sel' : ' near' : ' off' : ''}" transform="translate(${f(n.x)} ${f(n.y)})" data-act="node" data-arg="${esc(n.key)}" id="nd-${dom(n.key)}" role="button" tabindex="0" aria-label="${esc(n.t.name)}, ${esc(G[n.g].c.name)}: ${NETS[s].toLowerCase()}${D.has(n.key) ? ', recall again' : ''}"><circle class="hit" r="${wide ? 24 : 17}"/>${lv(n.key) ? `<circle class="glow" r="${f(n.r * (s === 'tested' ? 4.6 : lv(n.key) === 2 ? 3.6 : 2.4))}" fill="url(#lit)"/>` : ''}${D.has(n.key) ? `<circle class="ring" r="${f(n.r + 4)}"/>` : ''}<circle class="dot" r="${f(n.r)}"/>${I.map((x, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(6, I.length); return `<circle class="idea${x.ok ? '' : ' sh'}" cx="${f(R * Math.cos(a))}" cy="${f(R * Math.sin(a))}" r="1.8"><title>${esc(x.t)}</title></circle>`; }).join('')}${big ? '' : `<text y="${f(n.r + (I.length ? 21 : 14))}">${n.lines.map((l, i) => `<tspan x="0" dy="${i ? 13 : 0}">${esc(l)}</tspan>`).join('')}</text>`}</g>`; });
-  const lit = E.filter(e => lv(e.a.key) === 2 && lv(e.b.key) === 2).length;
-  return `<section class="net" aria-label="Your network">${wide || focus || all.length < 2 ? '' : `<div class="pick4">${all.map(c => `<button type="button" data-act="netof" data-arg="${esc(c.id)}" ${k(c)} aria-pressed="${c === one}"><span class="sw"></span>${esc(c.name)}</button>`).join('')}</div>`}<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${N.length} topics and how they connect"><defs><radialGradient id="lit"><stop offset="0" class="l0"/><stop offset="1" class="l1"/></radialGradient>${G.map((g, i) => `<radialGradient id="neb${i}"><stop offset="0" style="stop-color:${colour(g.c)};stop-opacity:var(--neb)"/><stop offset=".55" style="stop-color:${colour(g.c)};stop-opacity:calc(var(--neb)*.42)"/><stop offset="1" style="stop-color:${colour(g.c)};stop-opacity:0"/></radialGradient>`).join('')}</defs>
-  ${G.map((g, i) => `<ellipse cx="${f(g.cx)}" cy="${f(g.cy)}" rx="${f(g.rx)}" ry="${f(g.ry)}" fill="url(#neb${i})"/>`).join('')}${E.map(e => `<path class="e l${Math.min(lv(e.a.key), lv(e.b.key))}${near ? e.a === sel || e.b === sel ? ' on' : ' off' : ''}" d="M${f(e.a.x)} ${f(e.a.y)}L${f(e.b.x)} ${f(e.b.y)}"/>`).join('')}${pts.join('')}${G.map(g => `<a href="#c-${esc(g.c.id)}"><text class="gl" x="${f(g.x)}" y="${f(g.y)}">${esc(g.c.name)}</text></a>`).join('')}</svg>
-  ${sel && !focus ? netCard(sel, st, E, D) : ''}<div class="netfoot"><p><b>${N.filter(n => lv(n.key) === 2).length}</b> of ${N.length} topics lit, <b>${lit}</b> of ${E.length} links${ideas ? `, <b>${ideas}</b> ${ideas === 1 ? 'idea' : 'ideas'} gathered` : ''}.</p><div class="legend">${['none', 'learning', 'learned', 'tested'].map(s => `<span><i class="nk ${s}"></i>${NETS[s]}</span>`).join('')}<span><i class="nk due"></i>Recall again</span></div></div></section>`;
+  const wide = innerWidth > 860, all = live(), m = me(), one = netOf === 'all' ? null : all.find(c => c.id === (focus || netAt || '').split('/')[0]) || all.find(c => c.id === netOf) || all[0], C = one ? [one] : all, L = linkList();
+  const W = wide ? 820 : 390, H = one ? wide ? Math.max(480, 27 * one.topics.length) : Math.max(380, 21 * one.topics.length) : wide ? 640 : 540, sig = JSON.stringify([W, H, C.map(c => [c.id, c.at]), m.chance]);
+  if (!netMemo || netMemo.sig !== sig) netMemo = { sig, W, H, ...Net.layout(C, m, W, H, one ? 1 : 0, L) };
+  const { N, G } = netMemo, at = Object.fromEntries(N.map(n => [n.key, n])), E = L.filter(l => at[l.a] && at[l.b]), D = new Set(Study.due(N.map(n => n.t), m, Date.now(), examAt()).map(x => x.t.key)), f = v => v.toFixed(1), sel = at[focus || netAt], names = !!one;
+  const near = sel ? new Set(E.filter(l => l.a === sel.key || l.b === sel.key).flatMap(l => [l.a, l.b]).concat(sel.key)) : null, q = wide ? 1.15 : names ? 1 : .8;
+  const line = l => { const a = at[l.a], b = at[l.b], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, x = l.a.split('/')[0] !== l.b.split('/')[0], b1 = x ? 0 : .06, cx = mx + (b.y - a.y) * b1, cy = my - (b.x - a.x) * b1, d = `pathLength="1" ${k(courseOf(l.a))} d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}"`, off = near && l.a !== sel.key && l.b !== sel.key ? ' off' : '', made = l.s >= 1; return `${made ? `<path class="halo${off}" ${d}/>` : ''}<path class="e ${made ? 'made' : l.tried ? 'half' : ''}${off}${netNew === l.id ? ' fresh' : ''}" ${d}/>${made && !off ? `<path class="spark" ${d}/>` : ''}`; };
+  const dot = n => { const v = grown(n.t), r = (v >= 1 ? 6 : v ? 4.4 : 3) * (names ? 1.15 : .85) * (wide ? 1.1 : 1), R = r + 5, o = 2 * Math.PI * R, due = D.has(n.key); return `<g class="n${v >= 1 ? ' full' : v ? ' some' : ''}${due ? ' due' : ''}${near ? n === sel ? ' sel' : near.has(n.key) ? ' near' : ' off' : ''}" ${k(G[n.g].c)} transform="translate(${f(n.x)} ${f(n.y)})" data-act="node" data-arg="${esc(n.key)}" id="nd-${dom(n.key)}" role="button" tabindex="0" aria-label="${esc(n.t.name)}: ${Math.round(5 * v)} of 5 steps${due ? ', due for recall' : ''}"><circle class="hit" r="${names ? 24 : 15}"/><circle class="track" r="${f(R)}"/>${v && v < 1 ? `<circle class="arc" r="${f(R)}" stroke-dasharray="${f(o * v)} ${f(o)}" transform="rotate(-90)"/>` : ''}<circle class="dot" r="${f(r)}"/>${names || n === sel || wide && v ? `<text y="${f(R + 14)}">${n.lines.map((l, i) => `<tspan x="0" dy="${i ? 13 : 0}">${esc(l)}</tspan>`).join('')}</text>` : ''}</g>`; };
+  // The colour behind a topic is faint until you learn it, so an exam lights up as you go
+  const cloud = n => `<circle cx="${f(n.x)}" cy="${f(n.y)}" r="${r0((names ? 105 : 62) * (wide ? 1.45 : 1))}" fill="url(#neb${n.g})" opacity="${(Math.min(.2, 2.4 / G[n.g].c.topics.length) + .5 * grown(n.t)).toFixed(2)}"/>`;
+  return `<section class="net" aria-label="Your network">${focus ? '' : `<div class="pick4"><button type="button" data-act="netof" data-arg="all" aria-pressed="${!one}">All</button>${all.map(c => `<button type="button" data-act="netof" data-arg="${esc(c.id)}" ${k(c)} aria-pressed="${c === one}"><span class="sw"></span>${esc(c.name)}</button>`).join('')}</div>`}
+  <svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${N.length} topics, ${E.filter(l => l.s >= 1).length} of ${E.length} connections made"><defs>${G.map((g, i) => `<radialGradient id="neb${i}" ${k(g.c)}><stop offset="0" stop-color="var(--c)" stop-opacity=".5"/><stop offset=".5" stop-color="var(--c)" stop-opacity=".17"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></radialGradient>`).join('')}</defs><g class="neb">${N.map(cloud).join('')}</g>${E.slice().sort((a, b) => a.s - b.s).map(line).join('')}${N.map(dot).join('')}${one ? '' : G.map(g => `<text class="gl" x="${f(g.x)}" y="${f(g.y)}" data-act="netof" data-arg="${esc(g.c.id)}">${esc(g.c.name)}</text>`).join('')}</svg></section>`;
 }
-function netCard(n, st, E, D) {
-  const J = E.filter(e => e.a === n || e.b === n).map(e => ({ o: e.a === n ? e.b : e.a, e })), c = courseOf(n.key), g = (h, L) => L.length ? `<p><span class="dim">${h}</span> ${L.map(x => `<button type="button" class="link" data-act="node" data-arg="${esc(x.o.key)}">${esc(x.o.t.name)}</button>`).join(', ')}</p>` : '';
-  return `<div class="netcard" id="netcard" style="left:${n.x > netMemo.W / 2 ? 25 : 75}%"><div class="bar"><p class="tag" ${k(c)}><span class="sw"></span>${esc(c.name)}</p>${btn('node', 'Close', '', 'link')}</div><h2><a href="${link(n.t)}">${esc(n.t.name)}</a></h2><p class="dim">${NETS[st[n.key]]}${D.has(n.key) ? ', due for recall' : ''}. ${pc(n.t.chance)} likely, worth ${r1(n.t.size)} marks when it comes up.</p>${g('Builds on', J.filter(x => x.e.kind === 'needs' && x.e.b === n))}${g('Leads to', J.filter(x => x.e.kind !== 'with' && x.e.a === n))}${g('Asked together with', J.filter(x => x.e.kind === 'with'))}<div class="row">${D.has(n.key) ? btn('again', 'Recall it', n.key, 'go') : btn('begin', 'Start studying', n.key, 'go')}<a class="btn" href="#learn-${dom(n.key)}">Guided lesson</a></div></div>`;
+// What to do with the topic that is picked: its next step, then its connections
+function nodeCard(t, picked) {
+  const c = courseOf(t.key), a = active(), on = a && a.key === t.key, n = packOf(t) ? nextStep(t) : -1, w = worth(t), due = Study.due([t], me(), Date.now(), examAt()).length, L = picked ? linkList().filter(l => l.a === t.key || l.b === t.key) : [], done = packOf(t) ? stepDone(t).filter(Boolean).length : 0;
+  return `<section class="box pick" id="pick" ${k(c)}><p class="tag"><span class="sw"></span>${on ? 'You\'re on this now' : picked ? esc(c.name) : `Next, for ${esc(c.name)}`}${picked && !on ? btn('node', 'Close', '', 'link') : ''}</p><h2><a href="${link(t)}">${esc(t.name)}</a></h2>
+  <p>${done < 5 ? `${done} of 5 steps done. ` : ''}${due && !on ? 'It\'s time to recall this one.' : n >= 0 ? `Next: ${STEPS[n][1].toLowerCase()}${w[n] ? `, <b class="pt1">${w[n]}</b>` : ''}.` : 'All 5 steps done.'}</p>
+  <div class="row">${on ? `<a class="btn go big" href="#study">Carry on</a>` : due ? btn('again', 'Recall it, +10', t.key, 'go big') : btn('begin', done > 4 ? 'Study it again' : done ? 'Carry on' : 'Start', t.key, 'go big')}</div>
+  ${L.length ? `<h3>Connections</h3><ul class="cl">${L.sort((x, y) => y.s - x.s).map(l => { const o = topicOf(l.a === t.key ? l.b : l.a); return `<li class="${l.s >= 1 ? 'made' : ''}" ${k(courseOf(o.key))}><a href="#connect-${l.id}"><i></i><span>${esc(o.name)}</span><em>${l.s >= 1 ? 'Connected' : '+20'}</em></a></li>`; }).join('')}</ul>` : ''}</section>`;
 }
+const linkCard = (l, h = 'Make a connection') => { const a = topicOf(l.a), b = topicOf(l.b); return `<section class="box join"><p class="tag">${h}</p>${pair(l, a, b)}<p>${esc(l.q)}</p><div class="row"><a class="btn go" href="#connect-${l.id}">Answer it, +20</a></div></section>`; };
+const pair = (l, a = topicOf(l.a), b = topicOf(l.b), cls = '') => `<div class="pair ${cls}"><span ${k(courseOf(a.key))}><i></i>${esc(a.name)}</span><u></u><span ${k(courseOf(b.key))}><i></i>${esc(b.name)}</span></div>`;
+function networkPage() {
+  const x = planParts(); if (typeof x === 'string') return `<h1>Your network</h1>${x}`;
+  const L = linkList(), made = L.filter(l => l.s >= 1).length, today = points(Study.iso(Date.now())), n = nowTopic(x), pick = netAt && topicOf(netAt), t = pick || n, j = nextLink(null, L), D = Study.due(live().filter(c => !c.when || new Date(c.when) > new Date()).flatMap(c => T0(c)), me(), Date.now(), examAt()).filter(d => !t || d.t.key !== t.key).slice(0, 3);
+  if (!netOf) netOf = 'all';
+  return `${demoNote()}<div class="tally"><h1><b>${points().toLocaleString('en-IE')}</b> points</h1><p>${today ? `<b>+${today}</b> today` : 'None yet today'}<br>${made} of ${L.length} connections</p></div>
+  <p class="rule">Learn a topic and it lights up. Explain how two connect and the line lights up too.</p>
+  <div class="grow">${netHtml()}<div class="side">${t ? nodeCard(t, !!pick) : ''}${pick || !j ? '' : linkCard(j)}</div></div>
+  ${D.length ? `<section class="box fade"><h2>Fading</h2><p class="dim">Recall these before you forget them.</p>${D.map(d => `<div class="again" ${k(course(d.t.course))}><span><a href="${link(d.t)}"><span class="sw"></span>${esc(d.t.name)}</a><span class="sub">Last recalled ${d.ago === 1 ? 'yesterday' : `${d.ago} days ago`}</span></span>${btn('again', 'Recall, +10', d.t.key)}</div>`).join('')}</section>` : ''}`;
+}
+// Connecting two topics: answer first, then compare, then say honestly whether you had it
+function connectPage(id) {
+  const l = linkList().find(x => x.id === id); if (!l) return '<h1>That connection is gone</h1><p><a href="#home">Your network</a></p>';
+  if (!conn || conn.id !== id) conn = { id, text: '', open: 0, saved: 0 };
+  const old = Store.get('e-' + id), nx = conn.saved && (nextLink(l.b) || nextLink(l.a) || nextLink());
+  if (conn.saved) return `<div class="one cn"><p class="won">+${conn.pts}</p>${pair(l, undefined, undefined, conn.got >= 1 ? 'made' : 'half')}<h1>${conn.got >= 1 ? 'Connected' : 'Not yet'}</h1><p class="lead">${conn.got >= 1 ? 'The line is on your network.' : 'You get points for trying. Come back to it later for the rest.'}</p><div class="row"><a class="btn go big" href="#home">See your network</a>${nx && nx.id !== id ? `<a class="btn big" href="#connect-${nx.id}">Another connection</a>` : ''}</div></div>`;
+  return `<div class="one cn"><nav class="sb"><a class="bk" href="#home">&larr; Your network</a></nav>${pair(l, undefined, undefined, old && old.got >= 1 ? 'made' : '')}<h1 class="q1">${esc(l.q)}</h1>
+  ${conn.open ? `${conn.text ? `<p class="tag">What you said</p><p class="said">${esc(conn.text)}</p>` : ''}<p class="tag">The answer</p><p class="ans">${esc(l.w)}</p><h2>Did you have it?</h2><div class="row three3">${btn('cgot', 'Yes', '1', 'go big', 'id="cg1"')}${btn('cgot', 'Partly', '.5', 'big')}${btn('cgot', 'No', '0', 'big')}</div>`
+  : `<label for="ct2" class="sr">Your answer</label><textarea id="ct2" rows="5" placeholder="Answer without notes">${esc(conn.text)}</textarea><div class="row">${btn('ccheck', 'Check it', '', 'go big')}${btn('cpaper', 'I wrote it on paper', '', 'link')}</div>`}</div>`;
+}
+const GROW = {
+  node(key) { const was = netAt; netAt = key && key !== netAt ? key : null; if (netAt) netOf = netAt.split('/')[0]; const y = scrollY; draw(true); scrollTo(0, y); if (netAt && innerWidth <= 860) $('pick').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const g = $('nd-' + dom(netAt || was || '')); if (g) g.focus({ preventScroll: true }); },
+  netof(id) { netOf = id; netAt = null; draw(true); },
+  ccheck() { const t = $('ct2').value.trim(); if (t.length < 15) return tip('Answer it first, even if you\'re not sure.'); conn.text = t; conn.open = 1; draw(); },
+  cpaper() { conn.text = $('ct2').value.trim(); conn.open = 1; draw(); },
+  cgot(v) { const id = conn.id, old = Store.get('e-' + id), got = +v, best = Math.max(got, (old || {}).got || 0), p = e => e ? Study.points([], [], [e]) : 0; const rec = { got: best, text: conn.text.slice(0, 1500), n: ((old || {}).n || 0) + 1 }; Store.set('e-' + id, rec); conn = { ...conn, saved: 1, got: best, pts: Math.max(0, p(rec) - p(old)), fresh: best >= 1 && (!old || old.got < 1) ? id : '' }; draw(); },
+};
 const examAt = () => Object.fromEntries(live().filter(c => c.when).map(c => [c.id, +new Date(c.when)]));
 const topicTime = key => { const L = blocks().filter(b => b.key === key), s = Study.sum(L); return L.length ? `<p class="dim">${dur(s.min)} on this so far, in ${many(L.length, 'session')}. ${s.pulled ? `${many(s.pulled, 'answer')} from memory.` : 'Nothing recalled from it yet.'}</p>` : ''; };
 const pickTopic = (id, sel) => `<select id="${id}">${live().map(c => `<optgroup label="${esc(c.name)}">${T0(c).sort((a, b) => b.score - a.score).map(t => `<option value="${esc(t.key)}" ${t.key === sel ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select>`;
@@ -347,7 +383,7 @@ const stuckBox = t => `<details><summary>Get help with this topic</summary><div 
 function studyPage() {
   const a = active(); if (payoff && !a) return payoffPage();
   if (!live().length) return `<h1>Study</h1>${planParts()}`;
-  if (!a) return homePage();
+  if (!a) return networkPage();
   const t = topicOf(a.key), c = courseOf(a.key); if (!t) return `<h1>That topic is gone</h1><p>${btn('finish', 'Finish the session')}</p>`;
   return `${demoNote()}<div class="run one" ${k(c)}><p class="tag"><span class="sw"></span>${esc(c.name)}</p><h1>${esc(t.name)}</h1><div id="clock" class="${a.since ? '' : 'held'}">${clock(Study.elapsed(a))}</div>
   <div id="nudge">${a.tired ? tiredBox(a) : nudging(a) ? nudgeBox(a) : ''}</div>${a.walk && !a.since ? '<p>Paused. Press Carry on when you\'re back.</p>' : ''}${minutes(a) >= BLOCK ? `<p>${BLOCK} minutes done. Finish now or keep going.</p>` : ''}
@@ -384,21 +420,16 @@ async function checkRecall(b, pic) {
   catch (e) { done({ err: sayErr(e) }); }
 }
 const sayErr = e => e.code === 'rate_limited' ? 'Your Claude allowance is used up for now, or Claude is busy. Try again later.' : e.code === 'not_granted' ? 'This page isn\'t allowed to use Claude yet. Allow it when asked, then try again.' : e.code === 'none' ? 'This part only works when you open the page in Claude.' : e.code === 'incomplete' ? 'The reply came back incomplete. Try again.' : 'That didn\'t work. Try again.';
-const moved = (label, a, b, u = '') => `<div class="mv"><span>${label}</span><div class="cov"><i class="learned grow" style="--a:${a}%;width:${b}%"></i></div><b>${r0(a) === r0(b) ? r0(b) + u : `${r0(a)} → ${r0(b)}${u}`}</b></div>`;
-// Rewards in order of pull: the marks it was worth, then today against the best day, then the network
-function bigMove(b, c, f0, f1) {
-  if (!f1) return ''; const poor = b.tried && b.right / b.tried < .7, up = poor ? 0 : f1.mark - f0.mark, m = me(), q = F.level(b.key, m) < 1 && planOf(courses(), { ...m, level: { ...m.level, [b.key]: 1 } }), more = q ? q.today[q.E.findIndex(e => e.id === b.key.split('/')[0])].mark - f1.mark : 0;
-  return `<section class="box mark"><p class="tag">${esc(c.name)} forecast</p><p class="huge">${up >= .5 ? `<s>${r0(f0.mark)}</s> ` : ''}${r0(f1.mark)}${up >= .1 ? `<small>+${r1(up)} marks</small>` : ''}</p>${moved('Marks covered', poor ? f1.cov : f0.cov, f1.cov, '%')}<p class="dim small">An estimate. ${up >= .1 ? '' : `It changes when you mark a topic learned or log a mark.`}</p>${more >= .5 && up < .1 ? `<p>Learn all of ${esc(nameOf(b.key))} and it goes up by about <b>${r0(more) || 1}</b>.</p><p><a class="btn" href="#problem-${dom(b.key)}">Do a problem</a></p>` : ''}</section>`;
-}
-const bestLine = b => { const [, n, top] = Study.bests(blocks(), b.at)[0]; return n ? `<p class="bestl">${n} ${n === 1 ? 'answer' : 'answers'} from memory today. ${!top ? 'That\'s the number to beat tomorrow.' : n > top ? `<b>Your best day so far.</b> It was ${top}.` : n === top ? 'Level with your best day.' : `Your best day is ${top}.`}</p>` : ''; };
 function payoffPage() {
   const b = blocks().find(x => x.id === payoff.id); if (!b) { payoff = null; return studyPage(); }
   const t = topicOf(b.key), c = courseOf(b.key), d = Study.depth(b), f1 = standing(b.key), f0 = payoff.f0 || f1, r = payoff.r, li = (h, L) => L.length ? `<h3>${h}</h3><ul>${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   payoff.first = payoff.first || Date.now(); const quiet = payoff.quiet || Date.now() - payoff.first > 2000;
-  return `${demoNote()}<div class="one pay${quiet ? ' quiet' : ''}"><h1>${dur(b.min)} on ${esc(nameOf(b.key))}</h1><p class="lead">${d === 1 ? 'Time only. Nothing recalled yet.' : `${many(Study.pulled(b), 'answer')} from memory${b.tried ? `, ${b.right} of ${b.tried} answers right` : ''}.`}</p>
-  ${b.tried && b.right / b.tried < .7 ? `<p class="blunt">${b.right} of ${b.tried} right. ${b.tried - b.right} wrong. Go back over ${esc(t ? t.name : 'it')} before you move on.</p>` : ''}${d === 1 ? `<p><a class="btn go" href="#recall-${esc(b.id)}">Recall it now</a></p>` : d === 2 && t ? `<p>Next, use it on a question. <a class="btn" href="#${packOf(t) ? 'problem' : 'learn'}-${dom(t.key)}">Do a problem</a></p>` : ''}${bigMove(b, c, f0, f1)}<div class="row nx">${btn('nextblock', 'Next topic', '', 'go big')}<a class="btn big" href="#progress">See your progress</a></div>${bestLine(b)}
+  const e = b.at + (b.min + 5) * 6e4, marks = me().results.filter(x => x.what === b.key && x.at >= b.at - 6e4 && x.at <= Math.max(e, payoff.first)), P = Study.points([b], marks), up = f1 && b.right / (b.tried || 1) >= .7 ? f1.mark - f0.mark : 0, l = t && nextLink(b.key), bits = [[2 * (b.cards || 0), 'from memory'], [3 * (b.right || 0) + (b.tried || 0) - (b.right || 0) + marks.reduce((x, m) => x + 10 + 2 * m.got, 0), 'on questions'], [b.recall ? 10 : 0, 'for recalling it']].filter(x => x[0] > 0);
+  return `${demoNote()}<div class="one pay${quiet ? ' quiet' : ''}"><p class="won">+${Math.round(P)}</p><h1>${esc(nameOf(b.key))}</h1><p class="lead">${dur(b.min)}. ${bits.length ? bits.map(x => `${Math.round(x[0])} ${x[1]}`).join(', ') + '.' : 'Time alone earns nothing. Recall it to get points.'}</p>
+  ${b.tried && b.right / b.tried < .7 ? `<p class="blunt">${b.right} of ${b.tried} right. Go back over ${esc(t ? t.name : 'it')} before you move on.</p>` : ''}${t ? netHtml(b.key) : ''}
+  <div class="row nx">${d === 1 ? `<a class="btn go big" href="#recall-${esc(b.id)}">Recall it, +10</a>` : ''}${btn('nextblock', 'Back to your network', '', d === 1 ? 'big' : 'go big')}</div>${l ? linkCard(l, 'Connect it while it\'s fresh') : ''}${up >= .5 ? `<p>${esc(c.name)} forecast: ${r0(f0.mark)} to <b>${r0(f1.mark)}</b>.</p>` : ''}
   <div>${payoff.checking ? '<section class="box"><p class="dim">Comparing what you wrote with the lesson…</p></section>' : ''}${payoff.err ? `<p class="err">${esc(payoff.err)}</p>` : ''}${r ? `<section class="box"><h2>Against the lesson</h2>${li('To fix', r.wrong)}${li('Missing, worth marks', r.missed)}${li('You had', r.got)}${r.missed.length ? '<p class="dim small">The missing ones come back when this topic is next due.</p>' : ''}</section>` : ''}</div>
-  <section class="box"><h2>Status</h2>${t ? seg(b.key) : ''}</section></div>`;
+  <section class="box"><h2>How well do you know it?</h2>${t ? seg(b.key) : ''}</section></div>`;
 }
 function logPage() {
   const B = blocks().slice().sort((a, b) => b.at - a.at), days = [...new Set(B.map(b => Study.iso(b.at)))], s = Study.sum(B), tot = live().map(c => ({ c, ...Study.sum(B.filter(b => b.key.startsWith(c.id + '/'))) })), top = Math.max(1, ...tot.map(x => x.min));
@@ -609,7 +640,7 @@ function cardsPage(d) {
   if (!run || run.key !== t.key || run.kind !== 'cards' || (run.i == null && left.length)) run = { kind: 'cards', key: t.key, i: left[0], shown: 0, had: 0, no: 0, seen: [] };
   const head = `${demoNote()}${stepBar(t, 2)}${dots}`;
   if (run.i == null) return `<div class="ask">${head}<h1>${gone === P.c.length ? 'All scribbled out' : run.had + run.no ? `${run.had} known, ${run.no} missed` : 'Nothing left today'}</h1><p class="lead">${gone} of ${P.c.length} gone for good. ${gone < P.c.length ? 'The ones you knew today come back on another day.' : ''}</p><div class="row"><a class="btn go big" href="#problem-${d}">Next: do a problem</a></div></div>`;
-  const [q, a] = P.c[run.i]; return `<div class="ask">${head}<div class="flash${run.shown ? ' turned' : ''}" style="--pen:${pen(courseOf(t.key))}"><p class="front">${esc(q)}</p>${run.shown ? `<p class="back">${esc(a)}</p>` : ''}</div>${run.shown ? `<div class="row">${btn('cknew', 'Had it', '', 'go big', 'id="ck1"')}${btn('cmiss', 'Missed it', '', 'big', 'id="ck0"')}</div><p class="dim small">Half right is missed.</p>` : `<div class="row">${btn('cturn', 'Turn it over', '', 'go big', 'id="ct"')}</div><p class="dim small">Write your answer down first.</p>`}</div>`;
+  const [q, a] = P.c[run.i]; return `<div class="ask">${head}<div class="flash${run.shown ? ' turned' : ''}" style="--pen:${pen(courseOf(t.key))}"><p class="front">${esc(q)}</p>${run.shown ? `<p class="back">${esc(a)}</p>` : ''}</div>${run.shown ? `<div class="row">${btn('cknew', 'Had it', '', 'go big', 'id="ck1"')}${btn('cmiss', 'Missed it', '', 'big', 'id="ck0"')}</div><p class="dim small">Half right is missed.</p>` : `<div class="row">${btn('cturn', 'I\'m sure', '1', 'go big', 'id="ct"')}${btn('cturn', 'Not sure', '0', 'big')}</div><p class="dim small">Say your answer first, then turn it over.</p>`}</div>`;
 }
 // ---- One finished example, taken apart line by line, then redone from a blank page
 function examplePage(d) {
@@ -652,8 +683,8 @@ const stepsVal = t => { const s = Object.fromEntries(stepsOf(t.key).map(x => [x[
 const stepDone = t => { const v = stepsVal(t), P = packOf(t); return [v[0] >= 1, v[1] >= 1, v[2] >= .5 || (v[2] > 0 && !!P && !Notebook.deck(note(t.key), P, day()).length), v[3] >= .5 || F.tries(t.key, me()).length > 0, v[4] >= .5]; };
 const nextStep = t => stepDone(t).indexOf(false);
 function steps5(t) {
-  if (!packOf(t)) return `<p><a class="btn" href="#learn-${dom(t.key)}">Guided lesson</a></p>`; const D = stepDone(t), n = D.indexOf(false), a = active(), on = a && a.key === t.key, d = dom(t.key);
-  return `<ol class="five">${STEPS.map(([r, l, x, m], i) => { const in_ = `<i>${D[i] ? '&#10003;' : i + 1}</i><span><b>${l}</b><span>${x}</span></span><em>${i === n ? 'Next' : D[i] ? 'Done' : m}</em>`; return `<li class="${D[i] ? 'done' : ''}${i === n ? ' nxt' : ''}">${r === 'recall' ? `<button type="button" data-act="${on ? 'finish' : 'again'}" data-arg="${esc(t.key)}">${in_}</button>` : `<a href="#${r}-${d}">${in_}</a>`}</li>`; }).join('')}</ol>`;
+  if (!packOf(t)) return `<p><a class="btn" href="#learn-${dom(t.key)}">Guided lesson</a></p>`; const D = stepDone(t), n = D.indexOf(false), a = active(), on = a && a.key === t.key, d = dom(t.key), W = worth(t);
+  return `<ol class="five">${STEPS.map(([r, l, x, m], i) => { const in_ = `<i>${D[i] ? '&#10003;' : i + 1}</i><span><b>${l}</b><span>${x}</span></span><em>${D[i] ? 'Done' : W[i] || m}</em>`; return `<li class="${D[i] ? 'done' : ''}${i === n ? ' nxt' : ''}">${r === 'recall' ? `<button type="button" data-act="${on ? 'finish' : 'again'}" data-arg="${esc(t.key)}">${in_}</button>` : `<a href="#${r}-${d}">${in_}</a>`}</li>`; }).join('')}</ol>`;
 }
 // The same five steps across the top of each step's own page, with the way back
 const stepBar = (t, i) => { const D = stepDone(t), a = active(); return `<nav class="sb" aria-label="Steps"><a class="bk" href="${a && a.key === t.key ? '#study' : link(t)}">&larr; ${esc(t.name)}</a><span class="pl">${STEPS.map(([r, l], j) => r === 'recall' ? `<button type="button" class="${D[j] ? 'done' : ''}" data-act="${a && a.key === t.key ? 'finish' : 'again'}" data-arg="${esc(t.key)}" aria-label="Step 5: ${l}">5</button>` : `<a href="#${r}-${dom(t.key)}" class="${D[j] ? 'done' : ''}" aria-label="Step ${j + 1}: ${l}" ${j === i ? 'aria-current="step"' : ''}>${j + 1}</a>`).join('')}</span></nav><p class="tag">Step ${i + 1} of 5: ${STEPS[i][1].toLowerCase()}</p>`; };
@@ -666,8 +697,8 @@ const BOOK = {
   knewnot() { const { key, w } = askWord; if (!begin(key, false)) return; saveNote(key, Notebook.setWord(note(key), w, 'miss', day())); askWord = null; draw(true); tip('It stays highlighted. Write it out again in your notebook.'); },
   unword() { const { key, w } = askWord; saveNote(key, Notebook.setWord(note(key), w, 'off')); askWord = null; draw(true); },
   wrote(key) { saveNote(key, { w: day(), pg: $('pg').value.trim() }); draw(true); tip('Page added. Now highlight its keywords.'); }, unwrote(key) { saveNote(key, { w: '' }); draw(true); }, nopic(key) { savePic(key, ''); draw(true); },
-  cturn() { if (!begin(run.key, false)) return; run.shown = 1; draw(true); $('ck1').focus({ preventScroll: true }); },
-  cknew() { cardDone(1); }, cmiss() { cardDone(0); },
+  cturn(v) { if (!begin(run.key, false)) return; run.shown = 1; run.sure = v === '1'; draw(true); $('ck1').focus({ preventScroll: true }); },
+  cknew() { cardDone(1); }, cmiss() { const was = run.sure; cardDone(0); if (was) tip('You were sure, and it was wrong. Work out why before the next card.'); },
   exwhy() { if (!begin(run.key, false)) return; run.shown = 1; stepNext('exy'); }, exyes() { exLine(1); }, exno() { exLine(0); },
   exredo() { run.redo = 1; draw(); }, exopen() { run.redo = 2; draw(true); },
   exall() { const k0 = run.key, n = note(k0) || {}; saveNote(k0, { x: { ...n.x, redo: day() } }); if (begin(k0, false)) pulledOne(k0, packOf(topicOf(k0)).x[1].length); run = null; location.hash = 'cards-' + dom(k0); tip('Done from a blank page. Now the cards.'); },
@@ -679,10 +710,8 @@ function exLine(ok) { const L = packOf(topicOf(run.key)).x[1]; if (ok) pulledOne
 
 const setLevel = (key, v, keep = true) => { const was = me().level; saveMe({ level: { ...was, [key]: v } }); draw(keep); tip(`${nameOf(key)}: ${STATE[F.status(key, me())].toLowerCase()}.`, () => { saveMe({ level: was }); draw(true); }); };
 const ACT = {
-  ...BOOK,
+  ...BOOK, ...GROW,
   begin(key) { begin(key); },
-  node(key) { netAt = key && key !== netAt ? key : null; const s = main.querySelector('.net'); if (s) { s.outerHTML = netHtml(); const g = key && $('nd-' + dom(key)); if (g) g.focus({ preventScroll: true }); if (netAt && innerWidth <= 860) $('netcard').scrollIntoView({ block: 'nearest' }); } },
-  netof(id) { netOf = id; netAt = null; main.querySelector('.net').outerHTML = netHtml(); },
   look() { const l = document.documentElement.dataset.look === 'light' ? 'dark' : 'light'; document.documentElement.dataset.look = l; try { localStorage.setItem('exam-optimiser-look', l); } catch (e) {} draw(true); },
   beginpick() { begin($('what').value); },
   tiny() { const key = $('what').value; if (begin(key, false)) ACT.climb('0|' + key); },
@@ -699,7 +728,7 @@ const ACT = {
   finish() { const a = active(); lphoto = null; if (a && a.tired) setActive({ ...a, tired: 0 }); location.hash = 'recall-now'; },
   again(key) { if (begin(key, false)) location.hash = 'recall-now'; },
   bare(id) { let b, f0; if (id === 'now') { const x = closeBlock({ ...(longOne(minutes(active())) ? { min: +$('rm').value } : {}) }); if (!x) { tip('Under a minute, so it wasn\'t saved.'); location.hash = 'home'; return; } b = x.b; f0 = x.f0; } else { b = blocks().find(x => x.id === id); f0 = standing(b.key); } payoff = { id: b.id, f0 }; location.hash = 'study'; },
-  nextblock() { payoff = null; draw(); },
+  nextblock() { payoff = null; location.hash = 'home'; },
   delblock(id) { const b = blocks().find(x => x.id === id); dropBlock(id); draw(true); tip('Session removed.', () => { putBlock(b); draw(true); }); },
   learn(key) { if (lbusy || !begin(key, false)) return; const o = lesson(key); saveLesson(Learn.fresh(key, o ? o.ideas : [], o ? o.past : 0)); pickNow = null; ldraft = ''; runLearn(key, 'probe', '', (s, r) => Learn.move.probe(s, r)); },
   pick(i) { pickNow = +i; draw(true); },

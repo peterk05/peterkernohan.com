@@ -25,8 +25,11 @@ const Study = (() => {
       return { t: x, ago, late, missed: b ? b.missed : [] };
     }).filter(x => x && x.late >= 0).sort((a, b) => b.late - a.late || b.t.score - a.t.score);
   }
+  // Points go to thinking, never to time or reading: a card, keyword or line from memory 2, a question right 3 (tried 1), a page of recall 10,
+  // a marked problem 10 and 2 a mark, a connection 20 (tried 5). Worked out from what is saved, so nothing is counted twice
+  const points = (B, R = [], E = []) => Math.round(B.reduce((a, b) => a + 2 * (b.cards || 0) + 3 * (b.right || 0) + Math.max(0, (b.tried || 0) - (b.right || 0)) + (b.recall ? 10 : 0), 0) + R.reduce((a, r) => a + 10 + 2 * r.got, 0) + E.reduce((a, e) => a + (e.got >= 1 ? 20 : 5), 0));
   // Today against the best earlier day
   function bests(B, t = Date.now()) { const d = iso(t), by = [...new Set(B.map(b => iso(b.at)))].filter(x => x !== d).map(x => sum(on(B, x))), m = k => Math.max(0, ...by.map(x => x[k])), n = sum(on(B, d)); return [['Pulled from memory in a day', n.pulled, m('pulled'), ''], ['Time recalling or applying in a day', n.deep, m('deep'), 'min']]; }
-  return { bests, iso, depth, elapsed, pulled, sum, on, wall, due, DAY };
+  return { points, bests, iso, depth, elapsed, pulled, sum, on, wall, due, DAY };
 })();
 if (typeof module !== 'undefined') module.exports = Study;
