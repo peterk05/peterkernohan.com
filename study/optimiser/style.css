@@ -174,3 +174,4 @@ pre,code,.cell b,#clock{font-variant-ligatures:none}
 [data-ai=off] :is(.ai,a[href^="#learn-"],a[href^="#ask"],[data-act=fast],[data-act=climb],[data-act=tiny],[data-act=practice]),[data-ai=off] .way li:has(a[href^="#learn-"]){display:none!important}@media(min-width:861px){[data-ai=off] .way{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 #how{order:3;margin-left:auto;min-height:44px;display:flex;align-items:center;color:var(--dim)}#run{order:2}.in:has(#run:not([hidden])) #how{margin-left:0}@media(max-width:640px){#nav{order:4;flex-basis:100%}}
+.way .nxt a{border-color:var(--now)}.way .nxt a::before{content:"Next";font:600 12px var(--mono);color:var(--now)}.way .full b::after{content:" \2713";color:var(--g2)}
