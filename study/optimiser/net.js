@@ -33,8 +33,18 @@ const Net = (() => {
       }
       N.push(...P); E.push(...L); G.push({ c, cx, cy, rx: w * .56, ry: h * .56, x: (i % cols) * w + w / 2, y: LK && Math.floor(i / cols) ? H - 10 : Math.floor(i / cols) * h + 20 });
     });
+    if (LK && C.length > 1) { const D = wide ? 34 : 30;                    // no two points closer than a fingertip can tell apart
+      for (let s = 0; s < 200; s++) { let hit = 0; for (let a = 0; a < N.length; a++) for (let b = a + 1; b < N.length; b++) { const p = N[a], q = N[b], dx = p.x - q.x || .1, dy = p.y - q.y, d = Math.hypot(dx, dy); if (d < D) { hit = 1; const f = (D - d) / d * .52; p.x += dx * f; p.y += dy * f; q.x -= dx * f; q.y -= dy * f; } } N.forEach(p => { p.x = Math.max(12, Math.min(W - 12, p.x)); p.y = Math.max(38, Math.min(H - 38, p.y)); }); if (!hit) break; } }
     return { N, E, G };
   }
-  return { links, layout };
+  // Where each name goes: the side with the least in its way. rank says who chooses first; spare = leave a name out rather than let it cover another
+  function names(N, rank, W, H, size, gap, spare, taken = []) {
+    const put = taken.slice(), out = {}, hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), lh = size * 1.12, dots = N.map(n => [n.x - 8, n.y - 8, n.x + 8, n.y + 8]);
+    N.map((n, i) => i).filter(i => rank(N[i]) > 0).sort((a, b) => rank(N[b]) - rank(N[a])).forEach(i => { const n = N[i], w = Math.max(...n.lines.map(l => l.length)) * size * .55, h = n.lines.length * lh, g = gap;
+      const best = [['middle', 0, g + size * .85, -w / 2, g], ['middle', 0, -g - h + size * .85, -w / 2, -g - h], ['start', g, -h / 2 + size * .85, g, -h / 2], ['end', -g, -h / 2 + size * .85, -g - w, -h / 2]].map(([an, x, y, l, t], k) => { const b = [n.x + l, n.y + t, n.x + l + w, n.y + t + h], out = Math.max(0, -12 - b[0]) + Math.max(0, b[2] - W - 12) + Math.max(0, b[3] - H) + Math.max(0, 2 - b[1]), txt = put.reduce((s, q) => s + hit(b, q), 0), dot = dots.reduce((s, q, j) => s + (j === i ? 0 : hit(b, q)), 0); return { an, x, y, b, txt: txt > 4, over: out > 6, bad: txt > 4 || out > 6 || dot > 130, c: 4 * txt + 2 * dot + 30 * out + k * 6 }; }).sort((a, b) => a.c - b.c)[0];
+      if (spare && best.bad && rank(n) < 9 && !(put.length < taken.length + 12 && !best.txt && !best.over)) return; put.push(best.b); out[n.key] = best; });
+    return out;
+  }
+  return { links, layout, names };
 })();
 if (typeof module !== 'undefined') module.exports = Net;
