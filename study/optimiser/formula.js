@@ -22,6 +22,7 @@ const Formula = (() => {
   const REPAIR = .3;     // share of a topic's hours to fix it when results show it hasn't stuck
 
   const VERSIONS = [
+    ['26 December 2026', 'A tutor you can ask. It knows the plan, the scores and your progress, and says when it isn\'t sure.'],
     ['26 December 2026', 'A Progress page that shows every topic at once. Covered and tested are counted separately. A practice mark now updates the topic it belongs to.'],
     ['26 December 2026', 'Every course can say who set each paper and who sets this year\'s. Papers by the same lecturer count for more, and a new lecturer makes the forecast less certain.'],
     ['26 December 2026', 'New look, with a home page and one next step first.'],
@@ -115,7 +116,7 @@ const Formula = (() => {
   }
   function pace(T, me) {                                                // your real hours over the estimated hours, on learned topics
     let est = 6, real = 6;
-    T.forEach(t => { const m = (me.results || []).filter(r => r.what === t.key && r.min).reduce((a, r) => a + r.min / 60, 0); if (level(t.key, me) === 1 && m) { est += t.h; real += m; } });
+    T.forEach(t => { const m = (me.results || []).filter(r => r.what === t.key && r.min).concat((me.blocks || []).filter(b => b.key === t.key)).reduce((a, r) => a + r.min / 60, 0); if (level(t.key, me) === 1 && m) { est += t.h; real += m; } });
     return clamp(real / est, .4, 2.5);
   }
   function now(k, me, K = known(me)) {
