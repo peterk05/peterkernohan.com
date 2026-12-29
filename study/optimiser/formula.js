@@ -114,11 +114,6 @@ const Formula = (() => {
     const r = (me.results || []).filter(x => level(x.what, me) === 1).map(x => 100 * x.got / x.of), k = cfg(me).known;
     return (k * TRUST + r.reduce((a, b) => a + b, 0)) / (TRUST + r.length);
   }
-  function pace(T, me) {                                                // your real hours over the estimated hours, on learned topics
-    let est = 6, real = 6;
-    T.forEach(t => { const m = (me.results || []).filter(r => r.what === t.key && r.min).concat((me.blocks || []).filter(b => b.key === t.key)).reduce((a, r) => a + r.min / 60, 0); if (level(t.key, me) === 1 && m) { est += t.h; real += m; } });
-    return clamp(real / est, .4, 2.5);
-  }
   function now(k, me, K = known(me)) {
     const c = cfg(me), base = c.guess + (K - c.guess) * level(k, me), r = tries(k, me);
     return r.length ? (base + r.reduce((a, b) => a + b, 0)) / (1 + r.length) : base;
@@ -172,7 +167,7 @@ const Formula = (() => {
   function plan(courses, me, at = Date.now()) {
     const c = cfg(me), K = known(me), begin = Math.max(at, c.start ? new Date(c.start + 'T09:00').getTime() : 0);
     const E = courses.filter(x => x.topics.length && era(x).length).map(x => { const T = topics(x, me), t = x.when ? new Date(x.when).getTime() : Infinity; return { id: x.id, name: x.name, t, over: t <= at, w: x.weight || 1, T, f: model(x, T, me), cap: Math.max(0, (Math.min(t, begin + 60 * day) - begin) / day) * c.hours, shift: shift(x.id, me), used: 0 }; }).sort((a, b) => a.t - b.t);
-    const all = E.flatMap(e => e.T), p = pace(all, me), pick = new Set(), order = [], W = E.reduce((a, e) => a + e.w, 0) || 1;
+    const all = E.flatMap(e => e.T), p = 1, pick = new Set(), order = [], W = E.reduce((a, e) => a + e.w, 0) || 1;
     const acc = (e, x) => t => { const k = e.id + '/' + t; return pick.has(k) || (x && x.includes(k)) ? after(k, me, K) : now(k, me, K); }, mk = (e, x) => e.f(acc(e, x)).mark * e.w / W * E.length;
     const today = E.map(e => ({ id: e.id, w: e.w, ...e.f(acc(e)) }));
     const H = {}; all.forEach(t => { H[t.key] = left(t, me, p, K); });
