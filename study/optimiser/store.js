@@ -26,6 +26,7 @@ const Store = (() => {
   connect().then(() => { setTimeout(() => { if (!heard) { heard = true; tell(); } }, 6000); });
   return {
     set, text, get: k => data[k] && !data[k].gone ? data[k] : null, on: f => subs.push(f), ready: () => heard,
+    seed: (k, v) => { if (!data[k] || data[k].gone) { data = { ...data, [k]: { ...v, at: 1 } }; local(); } },   // a starting value: anything saved, or loaded from a copy, beats it
     drop: k => set(k, { gone: true }),
     courses: () => Object.keys(data).filter(k => k.startsWith('course-') && !data[k].gone).map(k => data[k]).sort((a, b) => (a.when || '9').localeCompare(b.when || '9')),
     me: () => ({ settings: {}, level: {}, chance: {}, skip: {}, ...(data.me || {}), results: Object.keys(data).filter(k => k.startsWith('r-') && !data[k].gone).map(k => ({ ...data[k], id: k })), blocks: Object.keys(data).filter(k => k.startsWith('s-') && !data[k].gone).map(k => ({ ...data[k], at: data[k].t0, id: k })) }),
