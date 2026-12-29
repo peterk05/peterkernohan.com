@@ -66,8 +66,7 @@ const planned = (e, p) => { const W = e.T.reduce((a, t) => a + t.score, 0) || 1;
 const legend = () => `<div class="legend">${['none', 'learning', 'learned', 'tested', 'low'].map(s => `<span><i class="${s}"></i>${STATE[s]}</span>`).join('')}</div>`;
 function homePage() {
   const x = planParts(), has = typeof x !== 'string';
-  if (demo()) return `<section class="in intro"><div><h1>Know what to study for the most marks</h1><p class="lead">Add your past papers. Exam optimiser ranks every topic by the marks it's likely to bring, plans your hours, and shows how much you've covered.</p>${noClaude() ? '<p>The four engineering exams are ready to use, with their topics, cards and problems. What you do is saved in this browser.</p>' : ''}<div class="row">${noClaude() ? btn('use', 'Track these four exams', '', 'go big') : ''}${btn('new', noClaude() ? 'Add another course' : 'Add your first course', '', noClaude() ? 'big' : 'go big')}<a class="btn big" href="#guide">How it works</a></div></div><div class="box"><h2>Example: four exams</h2>${short(x.p)}</div></section>
-  <section class="band"><div class="in"><h2>How it works</h2><div class="three">${[['Add past papers', 'Drop in PDFs or photos. Claude finds every question, its topic and its marks.'], ['See what matters', 'Topics are ranked by the marks to expect next time.'], ['Study and track', 'Your plan puts the most marks for your time first. Tap topics off as you learn them.']].map(([a, b], i) => `<div>${PIC[i]}<h3>${a}</h3><p>${b}</p></div>`).join('')}</div></div></section>`;
+  if (demo()) return `<h1>Your exams haven't loaded</h1><p class="lead">Your progress is safe in your account. Check your connection, then load the page again.</p><div class="row">${btn('reload', 'Load it again', '', 'go big')}<a class="btn big" href="#guide">Read the guide</a></div>`;
   if (!has) return `<h1>Home</h1>${x}`;
   const t = total(me());
   return `${guideCue()}<div class="hero"><h1>${x.p.E.filter(e => !e.over).slice(0, 1).map(e => `${esc(e.name)} is ${daysTo(course(e.id)) || 'next'}.`).join('') || 'Your exams'}</h1><p class="lead">You've covered ${r0(t.covered)}% of the marks across ${many(x.p.E.length, 'exam')}.</p></div>${scoreHtml(x.p)}${dueBox() ? `<div class="two"><div>${x.next}</div><aside>${dueBox()}</aside></div>` : x.next}${todayBox()}${notePeek()}<h2 class="mid">Your network</h2>${netHtml()}`;
@@ -80,12 +79,12 @@ function trend(p) {                                                    // covera
   const line = i => D.map(([d, v], n) => `${n ? `H${X(t(d)).toFixed(1)}V` : `M${X(t(d)).toFixed(1)} `}${Y(v[i]).toFixed(1)}`).join('');
   return `<section class="box trend"><h2>Marks covered, all exams together</h2><div class="scroll"><svg viewBox="0 0 760 178" role="img" aria-label="Covered ${D[0][1][0]}% on ${D[0][0]}, ${L[1][0]}% on ${L[0]}">${[0, 50, 100].map(v => `<path class="gr" d="M34 ${Y(v)}H674"/><text x="28" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}${E.map((e, n) => `<path class="ex" d="M${X(e.t).toFixed(1)} 16V150"/><text x="${X(e.t).toFixed(1)}" y="168" text-anchor="${n && X(e.t) - X(E[n - 1].t) < 46 ? 'start' : n < E.length - 1 && X(E[n + 1].t) - X(e.t) < 46 ? 'end' : 'middle'}">${new Date(e.t).toLocaleDateString('en-IE', { day: 'numeric', month: 'short' })}<title>${esc(e.name)}</title></text>`).join('')}<path class="ar" d="${line(0)}V150H${X(a)}z"/><path class="ln" d="${line(0)}"/><path class="ln te" d="${line(1)}"/><text class="lb" x="${now + 8}" y="${Y(L[1][0]) + 4}">Covered ${L[1][0]}%</text>${L[1][0] - L[1][1] > 11 ? `<text class="lb" x="${now + 8}" y="${Math.min(148, Y(L[1][1]) + 4)}">Tested ${L[1][1]}%</text>` : ''}</svg></div><p class="dim small">Upright lines are your exams.</p></section>`;
 }
-const demoNote = () => demo() ? `<div class="note"><p>You're looking at an example. Changes aren't saved.</p>${noClaude() ? btn('use', 'Track these exams for real', '', 'go') : ''}${btn('new', 'Add your own course', '', noClaude() ? '' : 'go')}</div>` : '';
+const demoNote = () => demo() ? `<div class="note"><p>Your exams haven't loaded, so this is only a sample. Nothing you change here is saved.</p>${btn('reload', 'Load it again', '', 'go')}</div>` : '';
 
 // ---- Courses
 const blank = () => ({ id: 'c' + uid(), name: '', when: '', answer: 0, since: 0, weight: 1, topics: [], papers: [] });
 function coursesPage() {
-  return `${demoNote()}<div class="row" style="justify-content:space-between"><h1>Courses</h1>${demo() ? '' : btn('new', 'Add a course', '', 'go')}</div><p class="lead">Topics, past papers and settings for each exam.</p><div class="list">${courses().map(c => { const n = usable(c) ? F.era(c).length : 0, v = n && F.coverage(T0(c), me()); return `<a class="card" href="#c-${esc(c.id)}" ${k(c)}><span class="nm"><span class="sw"></span><b>${esc(c.name || 'Untitled course')}</b></span><span class="dim small">${when(c)}<br>${many(c.topics.length, 'topic')}, ${n ? `${many(n, 'past paper')} used` : many(c.papers.length, 'past paper')}</span><span>${v ? `${covBar(v)}<span class="small">${r0(v.covered)}% covered</span>` : '<span class="small">Add papers to start</span>'}</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>`; }).join('')}</div>
+  return `${demoNote()}<div class="row" style="justify-content:space-between"><h1>Courses</h1></div><p class="lead">Topics, past papers and settings for each exam.</p><div class="list">${courses().map(c => { const n = usable(c) ? F.era(c).length : 0, v = n && F.coverage(T0(c), me()); return `<a class="card" href="#c-${esc(c.id)}" ${k(c)}><span class="nm"><span class="sw"></span><b>${esc(c.name || 'Untitled course')}</b></span><span class="dim small">${when(c)}<br>${many(c.topics.length, 'topic')}, ${n ? `${many(n, 'past paper')} used` : many(c.papers.length, 'past paper')}</span><span>${v ? `${covBar(v)}<span class="small">${r0(v.covered)}% covered</span>` : '<span class="small">Add papers to start</span>'}</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a>`; }).join('')}</div>
   <details><summary>Add a course from a classmate</summary><label for="paste">Paste the text they copied<textarea id="paste" rows="4"></textarea></label><p>${btn('import', 'Add it')}</p></details>`;
 }
 const TABS = [['', 'Topics'], ['papers', 'Past papers'], ['add', 'Add papers'], ['test', 'Track record'], ['edit', 'Settings']];
@@ -187,7 +186,7 @@ function formulaPage() {
   return `<h1>The formula</h1><p class="why"><i>marks to expect</i> = <i>chance it's asked</i> × <i>usual marks</i></p><p>The plan keeps adding the topic with the most marks per hour that still fits before its exam.</p>
   <h2>Settings</h2><div class="form sl">${sl('known', 'Marks on a topic you\'ve learned', 40, 100, 'Your results take over from this.')}${sl('guess', 'Marks on a topic you haven\'t', 0, 50, '')}${sl('surprise', 'Allowance for surprises', 0, 50, 'Evens out the topics.')}</div><p>${btn('reset', 'Reset')}</p>
   ${R.length ? `<h2>Track record</h2><p>Marks covered by half the study time, forecasting each past paper from the ones before it. Studying evenly gives 50%.</p>${R.map(({ c, r }) => `<div class="hb" ${k(c)}><span><a href="#c-${esc(c.id)}--test">${esc(c.name)}</a> <span class="dim small">${many(r.n, 'paper')}</span></span><span><i style="width:${.72 * r.half}%"></i>${r0(r.half)}%</span></div>`).join('')}<h3>How often things happened when it said they would</h3>${bandsHtml(cal)}` : ''}
-  <details><summary>What was tried</summary><p>Tested on 44 past papers from four engineering and computing courses. Not tested on other subjects, so look at the track record of your own course.</p><div class="cols"><div><h3>Kept. Error without it</h3>${bars(EXAMPLE.kept)}</div><div><h3>Dropped. Error with it</h3>${bars(EXAMPLE.dropped)}</div></div>
+  <details><summary>What was tried</summary><p>Tested on 44 past papers from four engineering and computing courses. Your four exams are among them.</p><div class="cols"><div><h3>Kept. Error without it</h3>${bars(EXAMPLE.kept)}</div><div><h3>Dropped. Error with it</h3>${bars(EXAMPLE.dropped)}</div></div>
   </details><details><summary>Changes and what's not done yet</summary><div class="cols"><div><h3>Changes</h3>${F.VERSIONS.map(([d, t]) => `<p><b>${d}</b><br>${esc(t)}</p>`).join('')}</div><div><h3>Not done yet</h3>${F.IDEAS.map(([a, b]) => `<p><b>${esc(a)}</b><br>${esc(b)}</p>`).join('')}</div></div></details>`;
 }
 
@@ -223,7 +222,7 @@ async function loadCopy(f) {
   try { localStorage.setItem('exam-optimiser', JSON.stringify(next)); } catch (e) { return tip('This browser has no room for it. Nothing changed.'); } location.hash = 'home'; location.reload();
 }
 const guideSeen = () => { try { return localStorage.getItem('exam-optimiser-guide'); } catch (e) { return 1; } };
-const guideCue = () => guideSeen() ? '' : `<a class="gcue" href="#guide"><b>New here? See how one study session works</b><span>One minute to read</span></a>`;
+const guideCue = () => guideSeen() ? '' : `<a class="gcue" href="#guide"><b>See how one study session works</b><span>One minute to read</span></a>`;
 // On a site without Claude, the parts that need it say so
 const noClaude = () => document.documentElement.dataset.ai === 'off';
 const claudeOnly = () => `<h1>This part needs Claude</h1><p class="lead">Guided lessons, fast rounds and the tutor only work in the Claude version. Everything else works here.</p><div class="row"><a class="btn go" href="#home">Back to Home</a><a class="btn" href="https://claude.ai/artifact/42eULmLgjKeHbZywGBxu2F">Open the Claude version</a></div>`;
@@ -735,7 +734,7 @@ const ACT = {
   undo() { const u = tip.undo; $('tip').hidden = true; if (u) u(); },
   all() { showAll = !showAll; draw(true); },
   backup() { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([localStorage.getItem('exam-optimiser') || '{}'], { type: 'application/json' })); a.href = u; a.download = `study-progress-${Study.iso(Date.now())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5e3); tip('Copy saved to your downloads.'); },
-  use() { if (!demo()) return; EXAMPLE.courses.forEach(({ real, ...c }) => Store.set('course-' + c.id, { ...c, when: real || c.when })); location.hash = 'home'; draw(); tip('Ready. Everything you do from here is saved in this browser.'); },
+  reload() { location.reload(); },
   new() { const c = blank(); saveCourse(c); location.hash = `c-${c.id}--edit`; tip('Give it a name and a date, then add papers.'); },
   sort(a) { sort = a; draw(true); },
   sure(a) { if (sure !== a) { sure = a; return draw(true); } sure = ''; const [w, id, p] = a.split('|');
@@ -791,5 +790,7 @@ document.addEventListener('submit', e => {
   f.reset(); tip('Saved'); draw(true);
 });
 ['dragover', 'dragleave', 'drop'].forEach(n => document.addEventListener(n, e => { const z = e.target.closest && e.target.closest('#drop'); if (!z) return; e.preventDefault(); z.classList.toggle('on', n === 'dragover'); if (n === 'drop' && !busy) { const f = [...e.dataTransfer.files]; if (f.length) readAll(z.dataset.id, f, $('seal').checked); } }));
+// The public copy opens on the four exams, with their real dates, and saves from the first tap
+if (noClaude() && demo()) { EXAMPLE.courses.forEach(({ real, ...c }) => Store.seed('course-' + c.id, { ...c, when: real || c.when })); Store.seed('me', { settings: { hours: 7 }, level: {}, chance: {}, skip: {}, days: {} }); }
 draw();
 }
