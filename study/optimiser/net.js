@@ -16,17 +16,22 @@ const Net = (() => {
   }
   const wrap = (s, n = 17) => { const o = ['']; s.split(' ').forEach(w => { const l = o[o.length - 1]; if (l && (l + ' ' + w).length > n) o.push(w); else o[o.length - 1] = l ? l + ' ' + w : w; }); return o.length > 3 ? [...o.slice(0, 2), o[2] + '…'] : o; };
   // Places every topic. Same input, same picture. wide = room for names
-  function layout(C, me, W, H, wide) {
+  function layout(C, me, W, H, wide, LK) {
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, cols = wide ? Math.min(C.length, C.length > 4 ? 3 : 2) : Math.min(2, C.length), rows = Math.ceil(C.length / cols), N = [], E = [], G = [];
     C.forEach((c, i) => {
       const T = Formula.topics(c, me), top = 34, w = W / cols, h = H / rows, box = { x0: (i % cols) * w + (wide ? 60 : 16), x1: (i % cols + 1) * w - (wide ? 60 : 16), y0: Math.floor(i / cols) * h + top + 12, y1: (Math.floor(i / cols) + 1) * h - (wide ? 44 : 16) }, cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2, sx = (box.x1 - box.x0) / 2, sy = (box.y1 - box.y0) / 2, big = Math.max(...T.map(t => t.score), 1);
-      const P = T.map((t, k) => { const a = k * 2.399963, r = Math.sqrt((k + .5) / T.length); return { t, key: t.key, g: i, r: (wide ? 4 : 3) + (wide ? 7 : 5) * Math.sqrt(t.score / big), x: cx + sx * r * Math.cos(a) + rnd(), y: cy + sy * r * Math.sin(a) + rnd(), vx: 0, vy: 0, lines: wrap(t.name) }; }), at = Object.fromEntries(P.map(p => [p.t.id, p])), L = links(c).map(l => ({ ...l, a: at[l.a], b: at[l.b] }));
+      const P = T.map((t, k) => { const a = k * 2.399963, r = Math.sqrt((k + .5) / T.length); return { t, key: t.key, g: i, r: (wide ? 4 : 3) + (wide ? 7 : 5) * Math.sqrt(t.score / big), x: cx + sx * r * Math.cos(a) + rnd(), y: cy + sy * r * Math.sin(a) + rnd(), vx: 0, vy: 0, lines: wrap(t.name) }; }), at = Object.fromEntries(P.map(p => [p.t.id, p])), L = (LK ? LK.map(l => ({ a: at[l.a.split('/')[1]], b: at[l.b.split('/')[1]], in: l.a.startsWith(c.id + '/') && l.b.startsWith(c.id + '/') })).filter(l => l.in) : links(c).map(l => ({ ...l, a: at[l.a], b: at[l.b] })));
       const gx = wide === 1 ? 96 : wide ? 118 : 34, gy = wide ? 58 : 34;                 // room each topic wants, wider than tall because of its name
       for (let s = 0; s < 420; s++) { const k = 1 - s / 420;
         for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) { const p = P[a], q = P[b], dx = (p.x - q.x) / gx, dy = (p.y - q.y) / gy, d = Math.hypot(dx, dy) || .01; if (d < 1.9) { const f = (1.9 - d) * (d < 1 ? .3 : .06), ux = dx / d * f * gx * .5, uy = dy / d * f * gy * .5; p.x += ux; p.y += uy; q.x -= ux; q.y -= uy; } }
         L.forEach(l => { const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.hypot(dx / gx, dy / gy) || .01, f = (d - 1.15) / d * .045 * k; l.a.x += dx * f; l.a.y += dy * f; l.b.x -= dx * f; l.b.y -= dy * f; });
         P.forEach(p => { p.x += (cx - p.x) * .006 * k; p.y += (cy - p.y) * .006 * k; const ex = (p.x - cx) / sx, ey = (p.y - cy) / sy, m = (Math.abs(ex) ** 3 + Math.abs(ey) ** 3) ** (1 / 3); if (m > 1) { p.x = cx + ex / m * sx; p.y = cy + ey / m * sy; } }); }
-      N.push(...P); E.push(...L); G.push({ c, cx, cy, rx: w * .56, ry: h * .56, x: (i % cols) * w + w / 2, y: Math.floor(i / cols) * h + 20 });
+      if (LK) { const X = P.map(p => p.x), Y = P.map(p => p.y), px = wide ? 44 : 16, py = 14, b = { x0: (i % cols) * w + px, x1: (i % cols + 1) * w - px, y0: Math.floor(i / cols) * h + (C.length > 1 ? 44 : 24), y1: (Math.floor(i / cols) + 1) * h - (wide ? 50 : py + 12) }, fit = (v, lo, hi, a, z) => a + (z - a) * (hi > lo ? (v - lo) / (hi - lo) : .5), mx = [Math.min(...X), Math.max(...X)], my = [Math.min(...Y), Math.max(...Y)]; P.forEach(p => { p.x = fit(p.x, ...mx, b.x0, b.x1); p.y = fit(p.y, ...my, b.y0, b.y1); }); }   // use all the room there is
+      if (LK && C.length > 1) {                                         // all exams at once: four petals round the middle
+        const row = Math.floor(i / cols), sx = i % cols ? 1 : -1, sy = row ? 1 : -1, qx = W / cols * (i % cols + .5), qy = 34 + (H - 68) / rows * (row + .5), hw = W / cols / 2, hh = (H - 68) / rows / 2, th = Math.atan2(sy * hh, sx * hw), A = Math.hypot(hw, hh) * .68, B = Math.min(hw, hh) * .8, xs = P.map(p => p.x), ys = P.map(p => p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        P.forEach(p => { const u = 2 * (p.x - x0) / (x1 - x0 || 1) - 1, v = 2 * (p.y - y0) / (y1 - y0 || 1) - 1, X = u * Math.sqrt(1 - v * v / 2) * A, Y = v * Math.sqrt(1 - u * u / 2) * B; p.x = Math.max(12, Math.min(W - 12, qx + X * Math.cos(th) - Y * Math.sin(th))); p.y = Math.max(38, Math.min(H - 38, qy + X * Math.sin(th) + Y * Math.cos(th))); });
+      }
+      N.push(...P); E.push(...L); G.push({ c, cx, cy, rx: w * .56, ry: h * .56, x: (i % cols) * w + w / 2, y: LK && Math.floor(i / cols) ? H - 10 : Math.floor(i / cols) * h + 20 });
     });
     return { N, E, G };
   }
